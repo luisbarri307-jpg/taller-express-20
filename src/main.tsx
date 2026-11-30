@@ -72,6 +72,10 @@ import "@fontsource/barlow/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "./public.css";
 import "./interior-depth.css";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
+// Siempre al final: unifica tipografía, botones, campos y espaciado.
+import "./design-system.css";
 const CarStage = lazy(() => import("./CarStage"));
 const PortalAssistant = lazy(() =>
   import("./workshop-assistant").then(({ WorkshopAssistant }) => ({
@@ -434,37 +438,35 @@ function Home({ signedIn }: { signedIn: boolean }) {
           />
         </picture>
         <div className="hero-shade" />
-        <div className="hero-copy">
-          <p className="eyebrow">PRECISIÓN. CARÁCTER. CONFIANZA.</p>
+        <div className="hero-v2">
+          <p className="hero-kicker">
+            <span className="hero-dot" aria-hidden="true" /> Taller automotriz con seguimiento en línea
+          </p>
           <h1 id="hero-title">
-            TALLER <span>EXPRESS</span>
+            Tu auto en el taller,
+            <br />
+            <span>bajo tu control.</span>
           </h1>
-        </div>
-        <div className="hero-bottom">
-          <div>
-            <span className="tiny-label">TALLER AUTOMOTRIZ · SEGUIMIENTO EN LÍNEA</span>
-            <p>
-              Diagnóstico, reparación y cada avance
-              <br />
-              de tu auto, en tiempo real.
-            </p>
-            <ul className="hero-proof" aria-label="Lo que incluye cada servicio">
-              <li><CheckCircle2 size={15} aria-hidden="true" /> Cotización antes de reparar</li>
-              <li><CheckCircle2 size={15} aria-hidden="true" /> Avances con fotos</li>
-              <li><CheckCircle2 size={15} aria-hidden="true" /> Chat con tu mecánico</li>
-            </ul>
-          </div>
+          <p className="hero-lead">
+            Registra tu auto con una foto, ve su modelo en 3D y sigue el
+            diagnóstico, la cotización y cada avance desde tu celular.
+          </p>
           <div className="hero-actions">
-            <a className="outline glass-control" href="#explorar">
+            <a
+              className="primary btn-lg"
+              href={signedIn ? "#mi-taller/vehiculos" : "#acceso/cliente"}
+            >
+              Registrar mi auto <ArrowUpRight />
+            </a>
+            <a className="outline btn-lg" href="#explorar">
               Explorar en 3D <ArrowRight size={18} />
             </a>
-            <a
-              className="primary glass-control glass-control-accent"
-              href={signedIn ? "#mi-taller/solicitudes" : "#acceso/cliente"}
-            >
-              Solicitar un servicio <ArrowUpRight />
-            </a>
           </div>
+          <ul className="hero-proof" aria-label="Lo que incluye cada servicio">
+            <li><CheckCircle2 size={16} aria-hidden="true" /> Cotización antes de reparar</li>
+            <li><CheckCircle2 size={16} aria-hidden="true" /> Avances con fotos</li>
+            <li><CheckCircle2 size={16} aria-hidden="true" /> Chat directo con tu mecánico</li>
+          </ul>
         </div>
       </section>
       <ExpressExplorer signedIn={signedIn} />

@@ -22,6 +22,7 @@ También puedes abrir `INICIAR.cmd`. Si el puerto 5190 ya está ocupado por esta
 
 ## Qué puedes probar ahora
 
+- Inicio Express 3D (`/#explorar`): auto 360°, despiece, rayos X, diez sistemas con hotspots y selección que llega al formulario de solicitud. Plan maestro y avances: [docs/AUDITORIA-F0.md](docs/AUDITORIA-F0.md) y [docs/PROGRESS.md](docs/PROGRESS.md).
 - Centro de control con cifras calculadas de los registros de ejemplo.
 - Vehículos: registrar, buscar y consultar historial.
 - Órdenes: crear y avanzar por ocho etapas, con autorización antes de reparar.

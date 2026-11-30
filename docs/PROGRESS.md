@@ -1,0 +1,35 @@
+# Registro de progreso
+
+Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migraciones, pruebas y resultados, decisiones, bloqueos, siguiente tarea.
+
+---
+
+## 2026-11-30 · F0 Auditoría
+- **Objetivo**: inventario de stack, rutas, tablas, roles, pruebas y brechas frente al plan maestro.
+- **Resultado**: `docs/AUDITORIA-F0.md`. Se copiaron al repositorio `CLAUDE.md` y `docs/01_PRD.md` a `docs/06_TESTS.md` desde el paquete maestro, sin sobrescribir documentos existentes.
+- **Pruebas iniciales**: `npm test` 67/67 aprobadas; `tsc --noEmit` sin errores.
+- **Bloqueos**: ninguno para F1a. F1b necesita autorización para crear almacenamiento privado en Supabase y aplicar migraciones.
+
+## 2026-11-30 · F1a Inicio Express 3D y selección visual de servicios
+- **Objetivo**: prioridades 1 y 2 del plan — automóvil 3D interactivo con despiece en el inicio y selección visual de servicios enlazada con la solicitud existente.
+- **Qué hace**
+  - Sección `#explorar` después del hero, con acceso desde el hero y el menú.
+  - Giro 360°, zoom, rotación automática lenta que se detiene al interactuar (desactivada con movimiento reducido), teclado (flechas, Inicio).
+  - Diez sistemas: motor, frenos, suspensión, neumáticos, electricidad, carrocería, pintura, transmisión, climatización, mantenimiento. Hotspots proyectados sobre el modelo; se atenúan cuando quedan detrás del auto.
+  - Despiece reversible y escalonado: cofre, motor, puertas, techo, cajuela, parabrisas, ruedas y ejes. Al retirar las ruedas quedan a la vista discos y balatas.
+  - Cámara contextual hacia el sistema elegido; resaltado naranja de las piezas seleccionadas y enfocadas; vista de rayos X; cuatro colores de vista.
+  - Lista 2D accesible con las mismas opciones (funciona sin WebGL). Con ahorro de datos el modelo espera a que la persona lo pida.
+  - Selección múltiple persistente en este navegador (`taller-express:service-selection`, solo ids del catálogo público). Al iniciar sesión, el formulario de solicitud muestra la selección, sugiere un servicio válido del catálogo del servidor y precarga la descripción editable. La selección se vacía cuando la solicitud se guarda.
+  - Honestidad: suspensión, transmisión y climatización se rotulan como «zona de referencia» porque el modelo no detalla esas piezas. El visor indica que es un modelo de referencia con licencia y que no es un diagnóstico.
+- **Archivos nuevos**: `src/service-explorer.mjs` (dominio puro), `src/service-selection.ts` (persistencia), `src/ExpressStage.tsx` (escena, carga diferida, fragmento de 9.6 KB), `src/express-explorer.tsx`, `src/express-explorer.css`, `tests/service-explorer.test.mjs`, `.claude/launch.json` (servidor de desarrollo para la vista previa).
+- **Archivos modificados**: `src/main.tsx` (sección en el inicio, botón del hero, enlace del menú, banner y valores iniciales del formulario de solicitud).
+- **Migraciones**: ninguna. Sin cambios en API ni base de datos; el servidor sigue validando servicio y descripción con `validateRequest`.
+- **Pruebas**
+  - 10 pruebas nuevas: catálogo completo, sistemas aproximados, alternar/normalizar selección, almacenamiento dañado, servicio sugerido dentro del catálogo del servidor, borrador que pasa `validateRequest`, despiece reversible y acotado, piezas existentes en el GLB real, escalonado.
+  - `npm run check`: 77/77 pruebas, TypeScript y compilación correctos. Advertencia previa de fragmento grande de `three` (sin cambios).
+  - Navegador integrado (servidor local, 1440×900 y 375×812): carga del modelo, hotspots proyectados, enfoque de sistema, agregar/quitar con persistencia, CTA hacia `#acceso/cliente`, despiece con frenos resaltados, rayos X y color, sin desbordamiento horizontal en móvil, sin errores de consola.
+- **Limitaciones reales**
+  - No se probó el formulario de solicitud con sesión iniciada: la copia de trabajo no tiene variables de Supabase y no se usaron cuentas reales. Está cubierto por TypeScript y por la prueba de validación del borrador.
+  - La pestaña del navegador estuvo parcialmente oculta durante las pruebas; las animaciones se verificaron visualmente en capturas, no se midieron FPS ni memoria.
+  - La lista 2D es la alternativa accesible; los hotspots del lienzo no son navegables por teclado a propósito, para no duplicar controles.
+- **Siguiente tarea**: F1b — evidencias múltiples privadas por solicitud (requiere autorización para crear almacenamiento privado y aplicar la migración `service_media`).

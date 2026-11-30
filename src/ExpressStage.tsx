@@ -8,6 +8,15 @@ import {
   systemById,
 } from "./service-explorer.mjs";
 import { HOME_MODEL } from "./models.mjs";
+import {
+  adaptiveResolution,
+  contactShadow,
+  initialPixelRatio,
+  lightMaterial,
+  uniformVertexFormats,
+  wantsAntialias,
+  warmUpShaders,
+} from "./render-budget";
 
 // Escena del Inicio Express 3D. Se carga de forma diferida y solo cuando la sección
 // está cerca de la vista. Toda la interacción accesible vive fuera del lienzo
@@ -72,17 +81,21 @@ export default function ExpressStage({
         ]);
       if (disposed || !host.current) return;
       const el = host.current;
+
       const compact = matchMedia("(max-width: 700px)").matches;
       const renderer = new T.WebGLRenderer({
-        antialias: !compact,
+        antialias: wantsAntialias(compact),
         alpha: true,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.25 : 1.75));
+      renderer.setPixelRatio(initialPixelRatio(compact));
+      // La verificación de errores consulta la GPU de forma síncrona por cada sombreador y
+      // en Windows/Direct3D obliga a esperar su traducción: segundos de página congelada.
+      renderer.debug.checkShaderErrors = false;
       renderer.toneMapping = T.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.25;
-      renderer.shadowMap.enabled = !compact;
-      renderer.shadowMap.type = T.PCFShadowMap;
+      // Sin mapa de sombras en tiempo real: se usa una sombra de contacto pintada.
+      renderer.shadowMap.enabled = false;
       renderer.domElement.setAttribute(
         "aria-label",
         "Vehículo 3D de referencia. Arrastra para girar 360°, rueda o pellizco para acercar. Con el visor enfocado usa las flechas e Inicio para restablecer.",
@@ -114,10 +127,6 @@ export default function ExpressStage({
       pmrem.dispose();
       const key = new T.DirectionalLight(0xfff1de, 3.6);
       key.position.set(3, 7, 4);
-      key.castShadow = !compact;
-      key.shadow.mapSize.set(1024, 1024);
-      Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
-      key.shadow.bias = -0.001;
       const rim = new T.DirectionalLight(0xffd7c2, 0.9);
       rim.position.set(-5, 2.5, -4);
       scene.add(key, rim, new T.HemisphereLight(0xffffff, 0x24242a, 1.6));
@@ -128,7 +137,6 @@ export default function ExpressStage({
       );
       floor.rotation.x = -Math.PI / 2;
       floor.position.y = -0.02;
-      floor.receiveShadow = true;
       const ring = new T.Mesh(
         new T.RingGeometry(3.05, 3.09, 96),
         new T.MeshBasicMaterial({ color: 0xff5b22, transparent: true, opacity: 0.85 }),
@@ -141,15 +149,33 @@ export default function ExpressStage({
       let frame = 0;
       let visible = true;
       let activeUntil = 0;
-      let autoRotate = !latest.current.reducedMotion;
+      // Sin giro automático continuo: en gráficas integradas dibujar sin pausa dejaba sin
+      // turno al resto de la página. Se dibuja solo al interactuar o durante animaciones.
+      let autoRotate = false;
+      // No se dibuja hasta terminar la compilación asíncrona: un cuadro antes la forzaría síncrona.
+      let drawing = false;
+      let lastDraw = 0;
       const tweens = new Set<(now: number) => boolean>();
       let afterFrame = () => {};
+      const watchFrames = adaptiveResolution(renderer, () => {
+        autoRotate = false;
+        el.dataset.quality = String(renderer.getPixelRatio());
+      });
       const loop = (now: number) => {
         frame = 0;
         if (disposed || !visible || document.hidden) return;
+        // Tope de ~30 cuadros por segundo: suficiente para girar con suavidad y deja
+        // tiempo libre al hilo principal.
+        if (now - lastDraw < 30) {
+          frame = requestAnimationFrame(loop);
+          return;
+        }
+        lastDraw = now;
+        watchFrames(now);
         for (const step of tweens) if (step(now)) tweens.delete(step);
         controls.autoRotate = autoRotate;
         controls.update();
+        if (!drawing) return;
         renderer.render(scene, camera);
         afterFrame();
         if (tweens.size || autoRotate || now < activeUntil)
@@ -256,6 +282,8 @@ export default function ExpressStage({
       const loader = new GLTFLoader().setMeshoptDecoder(meshopt.MeshoptDecoder);
       const car = (await loader.parseAsync(buffer, "/models/")).scene;
       if (disposed) return release(car);
+      uniformVertexFormats(T, car);
+      status.current("loading", "Preparando materiales…");
       const box = new T.Box3().setFromObject(car);
       const size = box.getSize(new T.Vector3());
       car.scale.multiplyScalar(4.5 / Math.max(size.x, size.z));
@@ -283,6 +311,9 @@ export default function ExpressStage({
       const carCenter = bounds.getCenter(new T.Vector3());
       const extent = bounds.getSize(new T.Vector3());
       controls.target.set(0, extent.y * 0.42, 0);
+      const shadow = contactShadow(T, extent.x * 1.35, extent.z * 1.12);
+      shadow.position.y = 0.002;
+      scene.add(shadow);
 
       // Material propio por malla para poder resaltar una pieza sin teñir las demás.
       type Look = {
@@ -293,19 +324,20 @@ export default function ExpressStage({
         baseIntensity: number;
         baseOpacity: number;
         baseTransparent: boolean;
+        ghost: boolean;
         shell: boolean;
         paint: 0 | 1 | 2;
       };
       const looks: Look[] = [];
       car.traverse((o) => {
         if (!(o instanceof T.Mesh)) return;
-        o.castShadow = true;
-        o.receiveShadow = true;
         const source = Array.isArray(o.material) ? o.material[0] : o.material;
         if (!(source instanceof T.MeshStandardMaterial)) return;
-        const material = source.clone();
+        const name = source.name || "";
+        const material = lightMaterial(T, source.clone(), name.startsWith("Paint")) as InstanceType<
+          typeof T.MeshStandardMaterial
+        >;
         o.material = material;
-        const name = material.name || "";
         looks.push({
           mesh: o,
           material,
@@ -314,6 +346,7 @@ export default function ExpressStage({
           baseIntensity: material.emissiveIntensity,
           baseOpacity: material.opacity,
           baseTransparent: material.transparent,
+          ghost: false,
           shell: /^(Paint|Glass|Panel Sides|Mirror)/.test(name),
           paint: name.startsWith("Paint 1") ? 1 : name.startsWith("Paint 2") ? 2 : 0,
         });
@@ -415,11 +448,14 @@ export default function ExpressStage({
             m.emissiveIntensity = l.baseIntensity;
           }
           const ghost = state.xray && l.shell && !lit;
-          m.transparent = ghost || l.baseTransparent;
-          m.opacity = ghost ? 0.14 : l.baseOpacity;
-          m.depthWrite = !ghost;
-          l.mesh.castShadow = !ghost;
-          m.needsUpdate = true;
+          // Solo la transparencia cambia el sombreador; color y emisión no requieren recompilar.
+          if (ghost !== l.ghost) {
+            l.ghost = ghost;
+            m.transparent = ghost || l.baseTransparent;
+            m.opacity = ghost ? 0.14 : l.baseOpacity;
+            m.depthWrite = !ghost && !l.baseTransparent;
+            m.needsUpdate = true;
+          }
         }
       };
 
@@ -482,7 +518,44 @@ export default function ExpressStage({
           home();
         },
       };
+      // Compila los sombreadores (normal y rayos X) sin bloquear la página antes del
+      // primer cuadro; en Windows/Direct3D compilarlos en el render congelaba la pestaña.
+      status.current("loading", "Preparando sombreadores…");
+      const precompile = async (state: StageLook) => {
+        applyLook(state);
+        try {
+          await renderer.compileAsync(scene, camera);
+        } catch {
+          // Navegadores sin compilación asíncrona: se compila en el primer render.
+        }
+      };
+      const warm = async (state: StageLook) => {
+        await precompile(state);
+        if (disposed) return;
+        await warmUpShaders(renderer, scene, camera, () => disposed, (done, total) =>
+          status.current("loading", `Preparando el vehículo… ${Math.round((done / total) * 100)} %`),
+        );
+      };
+      await warm({ ...latest.current, xray: !latest.current.xray });
+      if (disposed) return;
+      await warm(latest.current);
+      if (disposed) return;
       update(latest.current);
+      drawing = true;
+      // Entrada cinematográfica breve y finita en lugar de un giro permanente.
+      if (!latest.current.reducedMotion) {
+        const start = camera.position.clone().sub(controls.target);
+        const startAngle = Math.atan2(start.x, start.z);
+        const radius = Math.hypot(start.x, start.z);
+        tween(1800, (t) => {
+          const angle = startAngle - 0.6 * (1 - easeInOut(t));
+          camera.position.set(
+            controls.target.x + Math.sin(angle) * radius,
+            controls.target.y + start.y,
+            controls.target.z + Math.cos(angle) * radius,
+          );
+        });
+      }
       kick(400);
       status.current("ready", "Vehículo listo");
     }

@@ -5,6 +5,13 @@ import "./inspection.css";
 import { RotateCcw, Move3D } from "lucide-react";
 import { repairZones } from "./vehicle-catalog.mjs";
 import { CHALLENGER_MODEL, HOME_MODEL } from "./models.mjs";
+import {
+  initialPixelRatio,
+  lightMaterial,
+  uniformVertexFormats,
+  wantsAntialias,
+  warmUpShaders,
+} from "./render-budget";
 
 type Zone = keyof typeof repairZones;
 type View = "exterior" | "interior" | "inferior";
@@ -76,15 +83,21 @@ export default function CarStage({
       const scene = new T.Scene();
       const compact = matchMedia("(max-width: 700px)").matches;
       const renderer = new T.WebGLRenderer({
-        antialias: !compact,
+        antialias: wantsAntialias(compact),
         alpha: true,
         powerPreference: "low-power",
       });
-      renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.25 : 1.5));
+      renderer.setPixelRatio(initialPixelRatio(compact));
+      // La verificación de errores consulta la GPU de forma síncrona por cada sombreador y
+      // en Windows/Direct3D obliga a esperar su traducción: segundos de página congelada.
+      renderer.debug.checkShaderErrors = false;
       renderer.toneMapping = T.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.3;
       renderer.shadowMap.enabled = !compact;
-      renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.shadowMap.type = T.PCFShadowMap;
+      // Auto y luz son fijos: la sombra se recalcula solo cuando cambia la escena (carga,
+      // puertas), no en cada cuadro al girar la cámara.
+      renderer.shadowMap.autoUpdate = false;
       el.append(renderer.domElement);
       renderer.domElement.setAttribute(
         "aria-label",
@@ -138,11 +151,13 @@ export default function CarStage({
       scene.add(ring);
       let frame = 0;
       let visible = true;
+      // Sin dibujar hasta compilar los sombreadores de forma asíncrona.
+      let drawing = false;
       const render = () => {
         if (disposed || frame || !visible || document.hidden) return;
         frame = requestAnimationFrame(() => {
           frame = 0;
-          if (!disposed && visible && !document.hidden)
+          if (drawing && !disposed && visible && !document.hidden)
             renderer.render(scene, camera);
         });
       };
@@ -275,6 +290,7 @@ export default function CarStage({
         release(car);
         return;
       }
+      uniformVertexFormats(T, car);
       const box = new T.Box3().setFromObject(car);
       const size = box.getSize(new T.Vector3());
       const scale = 4.5 / Math.max(size.x, size.z);
@@ -289,7 +305,10 @@ export default function CarStage({
         if (o instanceof T.Mesh) {
           o.castShadow = true;
           o.receiveShadow = true;
-          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          const mats = (Array.isArray(o.material) ? o.material : [o.material]).map(
+            (m) => lightMaterial(T, m, m.name.startsWith("Paint")),
+          );
+          o.material = Array.isArray(o.material) ? mats : mats[0];
           for (const m of mats) {
             if (
               m instanceof T.MeshPhysicalMaterial &&
@@ -323,6 +342,7 @@ export default function CarStage({
             left.rotateZ(-1.05);
             right.rotateZ(1.05);
           }
+          renderer.shadowMap.needsUpdate = true;
           render();
         };
       }
@@ -413,6 +433,17 @@ export default function CarStage({
         render();
       };
       showZone.current(latestZone.current);
+      try {
+        await renderer.compileAsync(scene, camera);
+      } catch {
+        // Sin compilación asíncrona: se compila en el primer render.
+      }
+      if (disposed) return;
+      // Prepara cada variante en la GPU por separado para no congelar la página.
+      await warmUpShaders(renderer, scene, camera, () => disposed);
+      if (disposed) return;
+      drawing = true;
+      renderer.shadowMap.needsUpdate = true;
       setStatus("");
       render();
     }

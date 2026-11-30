@@ -50,3 +50,14 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
   - Atribuciones CC BY 4.0 conservadas dentro de los GLB y actualizadas en `public/models/LICENCIA.md` y `CHALLENGER-LICENSE.md`.
 - **Pruebas**: `npm run check` 78/78 (nueva: modelos versionados, bajo presupuesto de peso, con atribución y con las puertas del portal). Comparación visual lado a lado en el navegador del modelo anterior y el nuevo: inicio (vista general, despiece, enfoque de neumáticos) y Challenger con el visor del portal; sin diferencias apreciables. La placa decorativa del Challenger pierde algo de nitidez al reducir su textura.
 - **Pendiente**: `deportivo.glb` (11.8 MB) y `deportivo-optimized.glb` no los usa la app pero se publican; se conservan como fuente hasta que se decida retirarlos.
+
+## 2026-11-30 · Corrección: la página se congelaba al abrir el visor 3D
+- **Síntoma reportado**: en Chrome con gráfica integrada (AMD, Direct3D 11) y ventana grande, «La página no responde» al llegar al Inicio Express 3D.
+- **Diagnóstico medido** (retraso de un temporizador de 100 ms a 1536×864): la página quedaba bloqueada **6.9 s** justo después de mostrar el auto. Un cuadro aislado cuesta 2–12 ms en la GPU; lo que congelaba era el dibujo continuo del giro automático (~50 ms por cuadro con toda la interfaz encima), sumado a la preparación de ~13 variantes de sombreadores físicos que Direct3D traduce de forma síncrona.
+- **Cambios** (`src/render-budget.ts`, usados por el inicio y por el visor del portal/registro):
+  - Materiales físicos → estándar salvo la pintura (conserva barniz); vidrio sin transmisión (evita dibujar la escena dos veces por cuadro); un solo lado de dibujo para reducir variantes.
+  - Atributos de vértice cuantizados → Float32 al cargar, para no generar una variante por formato.
+  - `checkShaderErrors` desactivado (consulta síncrona a la GPU por cada sombreador), compilación asíncrona y precalentamiento escalonado de cada variante en un píxel, una por cuadro; no se dibuja nada hasta terminar.
+  - Inicio: sin giro automático permanente (entrada breve de 1.8 s), dibujo solo al interactuar o animar, tope de ~30 fps, sin mapa de sombras (sombra de contacto pintada), resolución máxima 1.25× y reducción automática si el equipo no sostiene ~22 fps. Portal: sombra recalculada solo cuando cambia la escena.
+- **Resultado medido** (compilación en frío forzada, ventana visible): retraso máximo **6.9 s → 0.12 s**; el auto aparece ~2.3 s después de iniciar la carga. Despiece, enfoque, rayos X y restablecer: 0 ms de retraso. `npm run check` 78/78.
+- **Límites**: el visor del portal/registro se verificó visualmente (Challenger correcto), pero su medición de retraso quedó afectada porque la ventana estaba tapada (Chrome limita los temporizadores a uno por segundo). Con la ventana tapada la preparación avanza lenta, sin bloquear.

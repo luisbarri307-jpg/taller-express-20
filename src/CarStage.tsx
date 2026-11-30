@@ -291,7 +291,7 @@ export default function CarStage({
       resize();
       let car;
       if (specs) {
-        car = buildVehicle(T, specs, version, latestPaint.current);
+        car = buildVehicle(T, specs, version ?? 0, latestPaint.current);
         const paintMaterial = car.userData.paint;
         repaint.current = (color) => {
           paintMaterial?.color.set(color);

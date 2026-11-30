@@ -1,5 +1,5 @@
 import type { vehiclePreview } from "./vehicle-preview.mjs";
-import { buildVehicle } from "./build-vehicle";
+import { buildVehicle, DEFAULT_PAINT } from "./build-vehicle";
 import { useEffect, useRef, useState } from "react";
 import "./inspection.css";
 import { RotateCcw, Move3D } from "lucide-react";
@@ -14,6 +14,15 @@ import {
 } from "./render-budget";
 
 type Zone = keyof typeof repairZones;
+const VEHICLE_PAINTS = [
+  [DEFAULT_PAINT, "Grafito"],
+  ["#0e0f12", "Negro"],
+  ["#e9eaec", "Blanco"],
+  ["#9aa0a8", "Plata"],
+  ["#8a1c1c", "Rojo"],
+  ["#1f3a68", "Azul"],
+  ["#e85a12", "Naranja"],
+] as const;
 type View = "exterior" | "interior" | "inferior";
 // Coordinates are fractions of the normalized vehicle bounds, with the front at +Z.
 const zoneBounds: Record<
@@ -59,6 +68,19 @@ export default function CarStage({
     "exterior",
   );
   const [status, setStatus] = useState("Cargando vehículo 3D…");
+  // Color del vehículo generado: preferencia guardada en este navegador por vehículo.
+  const colorKey = preview?.id ? "taller-express:vehicle-color:" + preview.id : "";
+  const [paint, setPaint] = useState(() => {
+    try {
+      const saved = colorKey && localStorage.getItem(colorKey);
+      return saved && /^#[0-9a-f]{6}$/i.test(saved) ? saved : DEFAULT_PAINT;
+    } catch {
+      return DEFAULT_PAINT;
+    }
+  });
+  const repaint = useRef<(color: string) => void>(() => {});
+  const latestPaint = useRef(paint);
+  latestPaint.current = paint;
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let disposed = false;
@@ -269,7 +291,12 @@ export default function CarStage({
       resize();
       let car;
       if (specs) {
-        car = buildVehicle(T, specs, version);
+        car = buildVehicle(T, specs, version, latestPaint.current);
+        const paintMaterial = car.userData.paint;
+        repaint.current = (color) => {
+          paintMaterial?.color.set(color);
+          render();
+        };
       } else {
         if (!loaderModule || !meshoptModule)
           throw new Error("Cargador de modelos no disponible");
@@ -519,6 +546,30 @@ export default function CarStage({
               Reintentar
             </button>
           )}
+        </div>
+      )}
+      {specs && (
+        <div className="vehicle-paints" role="radiogroup" aria-label="Color del vehículo">
+          {VEHICLE_PAINTS.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={paint === value}
+              aria-label={label}
+              title={label}
+              style={{ background: value }}
+              onClick={() => {
+                setPaint(value);
+                repaint.current(value);
+                try {
+                  if (colorKey) localStorage.setItem(colorKey, value);
+                } catch {
+                  // Sin almacenamiento: el color se aplica solo en esta vista.
+                }
+              }}
+            />
+          ))}
         </div>
       )}
       <div className="stage-controls">

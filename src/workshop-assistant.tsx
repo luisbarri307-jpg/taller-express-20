@@ -10,6 +10,7 @@ type Reply = Partial<ReturnType<typeof answerWorkshop>> & {
   user?: boolean;
   liveQuery?: { question: string; previous: string };
   model?: string;
+  sources?: string[];
 };
 type Message = Reply;
 const positionKey = "taller-express:assistant-position";
@@ -27,6 +28,17 @@ function clampPosition(point: Point) {
       Math.min(point.y, window.innerHeight - buttonSize - margin),
     ),
   };
+}
+
+async function shrinkPhoto(file: File, maxSide = 1280) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL("image/jpeg", 0.85);
 }
 
 function initialPosition() {
@@ -112,33 +124,43 @@ export function WorkshopAssistant({
 
   async function askGemini(question: string, photoBase64?: string) {
     setLoadingAi(true);
+    // Últimos turnos con IA para que la conversación tenga memoria corta.
+    const historial = messages
+      .filter((m) => m.user || m.model)
+      .slice(-8)
+      .map((m) => ({ role: m.user ? "user" : "model", text: m.text }));
     try {
-      const payload = photoBase64
-        ? { action: "analisis_foto", imageBase64: photoBase64 }
-        : { action: "chat", mensaje: question };
-
       const res = await fetch("/api/asistente", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          mensaje: question,
+          historial,
+          ...(photoBase64 ? { imageBase64: photoBase64 } : {}),
+        }),
       });
-
-      const json = await res.json();
-      if (json.ok && json.data?.text) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok && json.data?.text) {
         setMessages((prev) => [
           ...prev,
-          { text: json.data.text, model: json.data.modelUsed },
+          { text: json.data.text, model: json.data.modelUsed, sources: json.data.sources },
         ]);
       } else {
         setMessages((prev) => [
           ...prev,
-          { text: json.error || "No se pudo obtener respuesta del asistente Gemini." },
+          {
+            text:
+              res.status === 401 || res.status === 403
+                ? "Inicia sesión en Mi taller para usar el asistente con IA."
+                : json.error || "El asistente con IA no respondió. Intenta de nuevo.",
+          },
         ]);
       }
     } catch {
       setMessages((prev) => [
         ...prev,
-        { text: "Error de conexión al consultar con el asistente Gemini." },
+        { text: "No hay conexión con el asistente. Revisa tu internet e intenta de nuevo." },
       ]);
     } finally {
       setLoadingAi(false);
@@ -148,16 +170,22 @@ export function WorkshopAssistant({
   function handlePhotoUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const base64 = e.target?.result as string;
-      setMessages((prev) => [
-        ...prev,
-        { text: `📷 Foto enviada para análisis: ${file.name}`, user: true },
-      ]);
-      askGemini("Inspecciona esta foto del vehículo", base64);
-    };
-    reader.readAsDataURL(file);
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setInputError("Elige una foto JPG, PNG o WebP.");
+      event.target.value = "";
+      return;
+    }
+    setInputError("");
+    // Se reduce a 1280 px en JPEG antes de enviarla: menos datos y menos espera.
+    void shrinkPhoto(file)
+      .then((base64) => {
+        setMessages((prev) => [
+          ...prev,
+          { text: `Foto enviada para revisión: ${file.name}`, user: true },
+        ]);
+        return askGemini("Describe lo que se ve en esta foto del vehículo.", base64);
+      })
+      .catch(() => setInputError("No se pudo leer esa foto. Prueba con otra."));
     event.target.value = "";
   }
 
@@ -327,6 +355,15 @@ export function WorkshopAssistant({
                     {message.user ? "Tú" : "Asistente"}
                   </span>
                   <p>{message.text}</p>
+                  {message.model && (
+                    <p className="assistant-ai-meta">
+                      <Sparkles size={12} aria-hidden="true" /> Respuesta con IA
+                      {message.sources?.length
+                        ? " · basada en: " + message.sources.slice(0, 3).join(", ")
+                        : ""}
+                      . El taller confirma diagnósticos y precios.
+                    </p>
+                  )}
                   {message.route && (
                     <button
                       type="button"
@@ -344,7 +381,7 @@ export function WorkshopAssistant({
             })}
             {loadingAi && (
               <div className="assistant-loading-indicator">
-                <Sparkles size={16} /> Consultando con IA Gemini...
+                <Sparkles size={16} /> Consultando tus datos y la guía del taller…
               </div>
             )}
           </div>

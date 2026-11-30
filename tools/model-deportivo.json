@@ -1,0 +1,30 @@
+{
+ "maxTexture": 512,
+ "default": {
+  "ratio": 0.6,
+  "error": 0.001
+ },
+ "rules": [
+  {
+   "match": "^BodyWindshieldWipers",
+   "ratio": 0.06,
+   "error": 0.02,
+   "lockBorder": false
+  },
+  {
+   "match": "Rim[|]",
+   "ratio": 0.35,
+   "error": 0.004
+  },
+  {
+   "match": "BrakePad|BrakeDisc",
+   "ratio": 0.4,
+   "error": 0.004
+  },
+  {
+   "match": "^Interior(SeatsFrame|Mid|RearPanels|Pedal)",
+   "ratio": 0.45,
+   "error": 0.003
+  }
+ ]
+}

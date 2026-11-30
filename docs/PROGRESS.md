@@ -39,3 +39,14 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
 - **Fallo encontrado en producción**: la CSP de `vercel.json` (`connect-src 'self'`) bloqueaba las texturas incrustadas del GLB, que el cargador lee mediante URLs `blob:` con `fetch`. El modelo cargaba sin texturas y la consola mostraba errores. No se veía en local porque `server.mjs` no envía CSP. Afectaba también al visor del portal, que usa el mismo modelo.
 - **Corrección**: `connect-src 'self' blob:`. Las URL `blob:` solo pueden crearlas scripts del propio sitio, que ya están limitados a `'self'`; no se abre conexión a otros orígenes.
 - **Pendiente**: que el servidor local envíe la misma CSP que producción para detectar estos fallos antes de publicar.
+
+## 2026-11-30 · Optimización de los modelos 3D (inicio y registro)
+- **Objetivo**: reducir descarga y carga de GPU del modelo del inicio/portal y del Challenger del registro de vehículos, sin perder piezas ni calidad visible.
+- **Cambios**
+  - `deportivo-interactivo-v2.glb`: 123,151 → 74,725 triángulos; 1.93 → 1.38 MB; por red (Brotli de Vercel, medido en la vista previa) 1.40 → 0.99 MB (−29 %).
+  - `challenger-v2.glb`: 99,074 → 46,637 triángulos; 1.29 → 0.75 MB; por red 1.06 → 0.62 MB (−42 %).
+  - Simplificación por pieza (`tools/optimize-model.mjs` + reglas `tools/model-*.json`): más fuerte en limpiaparabrisas, rines, frenos, interior oculto del Challenger y ruedas; suave en carrocería. Texturas WebP hasta 512, Meshopt de nivel alto. El script se niega a escribir si cambia la jerarquía, un nombre o un pivote.
+  - Nombres versionados (`-v2`) en `src/models.mjs` y caché inmutable de un año para `/models/*.glb` en `vercel.json` (todos los modelos usados llevan sufijo `-vN`; lo exige una prueba) (antes se revalidaba en cada visita).
+  - Atribuciones CC BY 4.0 conservadas dentro de los GLB y actualizadas en `public/models/LICENCIA.md` y `CHALLENGER-LICENSE.md`.
+- **Pruebas**: `npm run check` 78/78 (nueva: modelos versionados, bajo presupuesto de peso, con atribución y con las puertas del portal). Comparación visual lado a lado en el navegador del modelo anterior y el nuevo: inicio (vista general, despiece, enfoque de neumáticos) y Challenger con el visor del portal; sin diferencias apreciables. La placa decorativa del Challenger pierde algo de nitidez al reducir su textura.
+- **Pendiente**: `deportivo.glb` (11.8 MB) y `deportivo-optimized.glb` no los usa la app pero se publican; se conservan como fuente hasta que se decida retirarlos.

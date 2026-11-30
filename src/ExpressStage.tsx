@@ -7,6 +7,7 @@ import {
   stagger,
   systemById,
 } from "./service-explorer.mjs";
+import { HOME_MODEL } from "./models.mjs";
 
 // Escena del Inicio Express 3D. Se carga de forma diferida y solo cuando la sección
 // está cerca de la vista. Toda la interacción accesible vive fuera del lienzo
@@ -26,7 +27,7 @@ type StageApi = {
   reset: () => void;
 };
 
-const MODEL = "/models/deportivo-interactivo.glb";
+const MODEL = HOME_MODEL;
 const HOME = { x: 5.4, y: 2.3, z: 5.6 };
 export const ORANGE_PAINT = "#e85a12";
 

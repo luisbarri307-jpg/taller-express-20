@@ -43,8 +43,8 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
 ## 2026-11-30 · Optimización de los modelos 3D (inicio y registro)
 - **Objetivo**: reducir descarga y carga de GPU del modelo del inicio/portal y del Challenger del registro de vehículos, sin perder piezas ni calidad visible.
 - **Cambios**
-  - `deportivo-interactivo-v2.glb`: 123,151 → 74,725 triángulos; 1.93 → 1.38 MB; por red con Brotli 1.40 → 0.88 MB (−37 %).
-  - `challenger-v2.glb`: 99,074 → 46,637 triángulos; 1.29 → 0.75 MB; por red 1.06 → 0.57 MB (−47 %).
+  - `deportivo-interactivo-v2.glb`: 123,151 → 74,725 triángulos; 1.93 → 1.38 MB; por red (Brotli de Vercel, medido en la vista previa) 1.40 → 0.99 MB (−29 %).
+  - `challenger-v2.glb`: 99,074 → 46,637 triángulos; 1.29 → 0.75 MB; por red 1.06 → 0.62 MB (−42 %).
   - Simplificación por pieza (`tools/optimize-model.mjs` + reglas `tools/model-*.json`): más fuerte en limpiaparabrisas, rines, frenos, interior oculto del Challenger y ruedas; suave en carrocería. Texturas WebP hasta 512, Meshopt de nivel alto. El script se niega a escribir si cambia la jerarquía, un nombre o un pivote.
   - Nombres versionados (`-v2`) en `src/models.mjs` y caché inmutable de un año para `/models/*.glb` en `vercel.json` (todos los modelos usados llevan sufijo `-vN`; lo exige una prueba) (antes se revalidaba en cada visita).
   - Atribuciones CC BY 4.0 conservadas dentro de los GLB y actualizadas en `public/models/LICENCIA.md` y `CHALLENGER-LICENSE.md`.

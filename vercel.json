@@ -6,7 +6,7 @@
   "crons": [{ "path": "/api/service-email", "schedule": "25 16 * * *" }],
   "headers": [
     {
-      "source": "/models/(.+)-v([0-9]+)[.]glb",
+      "source": "/models/(.*)\\.glb",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]

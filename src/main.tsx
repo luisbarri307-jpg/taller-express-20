@@ -32,6 +32,13 @@ import {
   FormEvent,
 } from "react";
 import { createRoot } from "react-dom/client";
+import { ExpressExplorer } from "./express-explorer";
+import { useServiceSelection } from "./service-selection";
+import {
+  requestDraft,
+  suggestedService,
+  systemById,
+} from "./service-explorer.mjs";
 import { googleReturnUrl, serviceEmailTarget } from "./google-return.mjs";
 import { addEntryParents } from "./back-navigation.mjs";
 import { answerPortal, portalAssistant } from "./workshop-answers.mjs";
@@ -236,7 +243,9 @@ function App() {
     return () => window.removeEventListener("hashchange", h);
   }, []);
   useEffect(() => {
-    if (["#servicios", "#accesos", "#como-empezar"].includes(hash))
+    if (
+      ["#explorar", "#servicios", "#accesos", "#como-empezar"].includes(hash)
+    )
       requestAnimationFrame(() =>
         document.getElementById(hash.slice(1))?.scrollIntoView(),
       );
@@ -286,6 +295,12 @@ function App() {
           aria-label="Navegación principal"
           onClick={() => setMenu(false)}
         >
+          <a
+            href="/#explorar"
+            aria-current={hash === "#explorar" ? "location" : undefined}
+          >
+            Explorar 3D
+          </a>
           <a
             href="/#servicios"
             aria-current={hash === "#servicios" ? "location" : undefined}
@@ -432,17 +447,23 @@ function Home({ signedIn }: { signedIn: boolean }) {
               Control en cada servicio.
             </p>
           </div>
-          <a
-            className="primary glass-control glass-control-accent"
-            href={signedIn ? "#mi-taller" : "#accesos"}
-          >
-            {signedIn ? "Ir a Mi taller" : "Elegir mi perfil"} <ArrowUpRight />
-          </a>
+          <div className="hero-actions">
+            <a className="outline glass-control" href="#explorar">
+              Explorar en 3D <ArrowRight size={18} />
+            </a>
+            <a
+              className="primary glass-control glass-control-accent"
+              href={signedIn ? "#mi-taller" : "#accesos"}
+            >
+              {signedIn ? "Ir a Mi taller" : "Elegir mi perfil"} <ArrowUpRight />
+            </a>
+          </div>
         </div>
       </section>
+      <ExpressExplorer signedIn={signedIn} />
       <section className="services section" id="servicios">
         <div className="section-top">
-          <p className="eyebrow">01 — CUIDAMOS LO QUE TE MUEVE</p>
+          <p className="eyebrow">02 — CUIDAMOS LO QUE TE MUEVE</p>
           <h2>
             Tu vehículo.
             <br />
@@ -2174,6 +2195,11 @@ function Portal({
     };
   }, [profile.id]);
   const [servicePhoto, setServicePhoto] = useState<File | null>(null);
+  const {
+    selection: explorerSelection,
+    toggle: toggleExplorerSystem,
+    clear: clearExplorerSelection,
+  } = useServiceSelection();
   const [servicePhotoError, setServicePhotoError] = useState("");
   const servicePhotoInput = useRef<HTMLInputElement>(null);
   function clearServicePhoto() {
@@ -2461,7 +2487,10 @@ function Portal({
           : checked;
       const result = await api(route, payload);
       form.reset();
-      if (route === "requests") clearServicePhoto();
+      if (route === "requests") {
+        clearServicePhoto();
+        clearExplorerSelection();
+      }
       await refresh();
       setNotice(
         route === "staff"
@@ -3008,9 +3037,43 @@ function Portal({
                           ))}
                         </select>
                       </label>
+                      {explorerSelection.length > 0 && (
+                        <div className="express-request-banner wide">
+                          <p>
+                            Elegiste en el explorador 3D:{" "}
+                            <strong>
+                              {explorerSelection
+                                .map((id) => systemById(id)?.label)
+                                .join(", ")}
+                            </strong>
+                            . Ya los agregamos a la descripción; completa lo
+                            que notas.
+                          </p>
+                          <div className="express-chips">
+                            {explorerSelection.map((id) => (
+                              <button
+                                key={id}
+                                type="button"
+                                onClick={() => toggleExplorerSystem(id)}
+                                aria-label={"Quitar " + systemById(id)?.label}
+                              >
+                                {systemById(id)?.label}{" "}
+                                <X size={12} aria-hidden="true" />
+                              </button>
+                            ))}
+                            <a className="text-button" href="/#explorar">
+                              Cambiar en 3D
+                            </a>
+                          </div>
+                        </div>
+                      )}
                       <label>
                         Servicio
-                        <select name="service">
+                        <select
+                          name="service"
+                          key={"service-" + suggestedService(explorerSelection)}
+                          defaultValue={suggestedService(explorerSelection)}
+                        >
                           {SERVICES.map((service) => (
                             <option key={service}>{service}</option>
                           ))}
@@ -3022,6 +3085,7 @@ function Portal({
                           name="description"
                           required
                           maxLength={2000}
+                          defaultValue={requestDraft(explorerSelection)}
                         />
                       </label>
                       <label className="wide">

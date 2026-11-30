@@ -1,0 +1,12 @@
+# Criterios de aceptación y pruebas
+- Cliente A no puede acceder a orden, archivo, modelo o mensaje de cliente B; trabajador no asignado tampoco. Probar IDs manipulados y URLs expiradas.
+- Carga múltiple válida conserva originales, autor y etapa; archivo inválido, excesivo o incompleto no se publica; reintento no duplica evidencia.
+- Cliente sube evidencia sin modificar diagnóstico/avance; trabajador asignado registra tareas y eventos; admin supervisa. Notas internas no se filtran.
+- Avance se deriva de tareas y no alcanza 100% antes de completar las requeridas; transición inválida rechazada; entrega exige control de calidad configurado.
+- Cotización versionada: aceptar/rechazar una vez; versión antigua rechazada; no ejecutar adicional sin autorización.
+- Citas simultáneas no duplican recurso; cancelación libera horario.
+- Visor rota, selecciona servicios, despiece reversible y fallback accesible; navegación funciona sin WebGL.
+- IA: fallo, timeout, duplicado, cancelación, baja confianza, foto insuficiente y modelo sin piezas; siempre permitir registro manual. Simulación etiquetada, nunca sustituye evidencia. Hotspots persisten por versión y requieren confirmación.
+- Comparador usa archivos autorizados; anotaciones conservan original; reporte y QR respetan permisos.
+- Probar móvil, teclado, movimiento reducido, conexión lenta, offline y recuperación. Medir carga y memoria antes de fijar presupuestos de rendimiento.
+- Ejecutar scripts existentes de lint/typecheck/test/build cuando estén disponibles; añadir unitarias, integración y E2E para flujos críticos. Registrar comandos, resultados y limitaciones reales.

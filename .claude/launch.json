@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "taller-express-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.mjs", "--dev"],
+      "port": 5190,
+      "url": "http://127.0.0.1:5190"
+    }
+  ]
+}

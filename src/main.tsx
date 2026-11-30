@@ -33,6 +33,8 @@ import {
 } from "react";
 import { createRoot } from "react-dom/client";
 import { ExpressExplorer } from "./express-explorer";
+import { Faq, FinalCta, HowItWorks, PlatformFeatures } from "./home-sections";
+import "./home.css";
 import { useServiceSelection } from "./service-selection";
 import {
   requestDraft,
@@ -244,7 +246,7 @@ function App() {
   }, []);
   useEffect(() => {
     if (
-      ["#explorar", "#servicios", "#accesos", "#como-empezar"].includes(hash)
+      ["#explorar", "#como-funciona", "#plataforma", "#preguntas", "#accesos"].includes(hash)
     )
       requestAnimationFrame(() =>
         document.getElementById(hash.slice(1))?.scrollIntoView(),
@@ -302,22 +304,22 @@ function App() {
             Explorar 3D
           </a>
           <a
-            href="/#servicios"
-            aria-current={hash === "#servicios" ? "location" : undefined}
+            href="/#como-funciona"
+            aria-current={hash === "#como-funciona" ? "location" : undefined}
           >
-            Servicios
+            Cómo funciona
           </a>
           <a
-            href="/#accesos"
-            aria-current={hash === "#accesos" ? "location" : undefined}
+            href="/#plataforma"
+            aria-current={hash === "#plataforma" ? "location" : undefined}
           >
-            Accesos por perfil
+            Plataforma
           </a>
           <a
-            href="/#como-empezar"
-            aria-current={hash === "#como-empezar" ? "location" : undefined}
+            href="/#preguntas"
+            aria-current={hash === "#preguntas" ? "location" : undefined}
           >
-            Cómo empezar
+            Preguntas
           </a>
           <a
             className="nav-cta glass-control"
@@ -440,12 +442,17 @@ function Home({ signedIn }: { signedIn: boolean }) {
         </div>
         <div className="hero-bottom">
           <div>
-            <span className="tiny-label">TU AUTO MERECE MÁS</span>
+            <span className="tiny-label">TALLER AUTOMOTRIZ · SEGUIMIENTO EN LÍNEA</span>
             <p>
-              Pasión por los motores.
+              Diagnóstico, reparación y cada avance
               <br />
-              Control en cada servicio.
+              de tu auto, en tiempo real.
             </p>
+            <ul className="hero-proof" aria-label="Lo que incluye cada servicio">
+              <li><CheckCircle2 size={15} aria-hidden="true" /> Cotización antes de reparar</li>
+              <li><CheckCircle2 size={15} aria-hidden="true" /> Avances con fotos</li>
+              <li><CheckCircle2 size={15} aria-hidden="true" /> Chat con tu mecánico</li>
+            </ul>
           </div>
           <div className="hero-actions">
             <a className="outline glass-control" href="#explorar">
@@ -453,151 +460,18 @@ function Home({ signedIn }: { signedIn: boolean }) {
             </a>
             <a
               className="primary glass-control glass-control-accent"
-              href={signedIn ? "#mi-taller" : "#accesos"}
+              href={signedIn ? "#mi-taller/solicitudes" : "#acceso/cliente"}
             >
-              {signedIn ? "Ir a Mi taller" : "Elegir mi perfil"} <ArrowUpRight />
+              Solicitar un servicio <ArrowUpRight />
             </a>
           </div>
         </div>
       </section>
       <ExpressExplorer signedIn={signedIn} />
-      <section className="services section" id="servicios">
-        <div className="section-top">
-          <p className="eyebrow">02 — CUIDAMOS LO QUE TE MUEVE</p>
-          <h2>
-            Tu vehículo.
-            <br />
-            <em>Nuestra atención.</em>
-          </h2>
-          <p>
-            Un espacio para registrar tu auto, solicitar atención y seguir el
-            avance de tu servicio.
-          </p>
-        </div>
-        <div className="service-list">
-          {[
-            [
-              "01",
-              "Diagnóstico",
-              "Cuéntanos qué sucede. El equipo revisará tu solicitud para definir el siguiente paso.",
-            ],
-            [
-              "02",
-              "Mantenimiento",
-              "Solicita atención preventiva y conserva tus vehículos en un solo lugar.",
-            ],
-            [
-              "03",
-              "Seguimiento",
-              "Consulta el estado de tu solicitud desde tu cuenta, sin perder el hilo.",
-            ],
-          ].map(([n, title, copy]) => (
-            <a
-              href={signedIn ? "#mi-taller/solicitudes" : "#acceso/cliente"}
-              key={n}
-            >
-              <span>{n}</span>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-              <ArrowUpRight />
-            </a>
-          ))}
-        </div>
-      </section>
-      <section className="accesses section" id="accesos">
-        <div className="section-top">
-          <p className="eyebrow">03 — CADA PERSONA, SU ESPACIO</p>
-          <h2>
-            Conectados.
-            <br />
-            <em>En el mismo taller.</em>
-          </h2>
-          <p>
-            Elige tu acceso. Cada cuenta tiene herramientas y permisos propios.
-          </p>
-        </div>
-        <div className="role-grid">
-          {(
-            [
-              {
-                role: "cliente",
-                icon: CarFront,
-                title: "Tu auto, a la vista.",
-                copy: "Registra tus vehículos, solicita un servicio y consulta su avance.",
-                action: "Entrar como cliente",
-              },
-              {
-                role: "trabajador",
-                icon: Wrench,
-                title: "Todo para tu trabajo.",
-                copy: "Revisa los servicios que te asignaron y actualiza su estado.",
-                action: "Acceso de trabajador",
-              },
-              {
-                role: "administrador",
-                icon: ShieldCheck,
-                title: "El taller, bajo control.",
-                copy: "Consulta clientes y solicitudes, y coordina al equipo de trabajo.",
-                action: "Acceso de administrador",
-              },
-            ] as const
-          ).map(({ role, icon: Icon, title, copy, action }) => (
-            <article key={role} data-role={role}>
-              <div className="role-top">
-                <Icon aria-hidden="true" />
-              </div>
-              <p className="eyebrow">{names[role]}</p>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-              <a className="glass-control" href={"#acceso/" + role}>
-                {action}
-                <ArrowUpRight size={20} />
-              </a>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="section public-start-guide" id="como-empezar">
-        <div className="section-top">
-          <h2>Cómo empezar</h2>
-          <p>Elige tu espacio y completa tu primer paso en Taller Express.</p>
-        </div>
-        <div className="role-grid">
-          <article>
-            <h3>Cliente</h3>
-            <p>
-              Entra o crea tu cuenta. En Mi taller, agrega un vehículo y
-              solicita tu primer servicio. Desde la ficha puedes seguir el
-              avance y escribir al taller.
-            </p>
-            <a className="glass-control" href="#acceso/cliente">
-              Entrar como cliente <ArrowUpRight size={20} />
-            </a>
-          </article>
-          <article>
-            <h3>Trabajador</h3>
-            <p>
-              Entra con la cuenta que registró el taller. Abre un servicio
-              asignado, revisa la información del vehículo y actualiza su
-              avance.
-            </p>
-            <a className="glass-control" href="#acceso/trabajador">
-              Entrar como trabajador <ArrowUpRight size={20} />
-            </a>
-          </article>
-          <article>
-            <h3>Administrador</h3>
-            <p>
-              Entra con tu cuenta de administrador y abre el Centro de control.
-              Allí encontrarás los pendientes del taller y una guía para
-              configurar la operación.
-            </p>
-            <a className="glass-control" href="#acceso/administrador">
-              Entrar como administrador <ArrowUpRight size={20} />
-            </a>
-          </article>
-        </div>
-      </section>
+      <HowItWorks signedIn={signedIn} />
+      <PlatformFeatures />
+      <Faq />
+      <FinalCta signedIn={signedIn} />
     </main>
   );
 }
@@ -948,9 +822,9 @@ function VehicleViewer({
         {specific
           ? "Modelo 3D del Dodge Challenger R/T."
           : preview?.kind === "reference"
-            ? "Representación 3D con proporciones aproximadas del modelo."
+            ? "Modelo 3D generado con las proporciones de este modelo. Elige su color arriba a la derecha."
             : preview
-              ? "Modelo 3D ilustrativo. Este auto no tiene una ficha de proporciones en el catálogo."
+              ? "Modelo 3D generado con proporciones típicas de su carrocería. Elige su color arriba a la derecha."
               : "Modelo de referencia para ubicar las zonas del servicio."}
         {(specific || !preview) && (
           <>

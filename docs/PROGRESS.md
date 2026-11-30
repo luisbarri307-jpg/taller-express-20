@@ -33,3 +33,9 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
   - La pestaña del navegador estuvo parcialmente oculta durante las pruebas; las animaciones se verificaron visualmente en capturas, no se midieron FPS ni memoria.
   - La lista 2D es la alternativa accesible; los hotspots del lienzo no son navegables por teclado a propósito, para no duplicar controles.
 - **Siguiente tarea**: F1b — evidencias múltiples privadas por solicitud (requiere autorización para crear almacenamiento privado y aplicar la migración `service_media`).
+
+## 2026-11-30 · Publicación de F1a y corrección de CSP
+- **Publicación**: PR #1 fusionado en `main` (`49e28f2`); producción en https://taller-express-20.vercel.app/ sirve el Inicio Express 3D (HTTP 200 en inicio, modelo y `/api/session`).
+- **Fallo encontrado en producción**: la CSP de `vercel.json` (`connect-src 'self'`) bloqueaba las texturas incrustadas del GLB, que el cargador lee mediante URLs `blob:` con `fetch`. El modelo cargaba sin texturas y la consola mostraba errores. No se veía en local porque `server.mjs` no envía CSP. Afectaba también al visor del portal, que usa el mismo modelo.
+- **Corrección**: `connect-src 'self' blob:`. Las URL `blob:` solo pueden crearlas scripts del propio sitio, que ya están limitados a `'self'`; no se abre conexión a otros orígenes.
+- **Pendiente**: que el servidor local envíe la misma CSP que producción para detectar estos fallos antes de publicar.

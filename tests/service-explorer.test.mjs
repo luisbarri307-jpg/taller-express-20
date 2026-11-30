@@ -136,9 +136,8 @@ test("el despiece aleja cada pieza hacia su lado y es reversible", () => {
 
 test("todas las piezas citadas existen en el modelo licenciado del inicio", async () => {
   const { readFile } = await import("node:fs/promises");
-  const glb = await readFile(
-    new URL("../public/models/deportivo-interactivo.glb", import.meta.url),
-  );
+  const { HOME_MODEL } = await import("../src/models.mjs");
+  const glb = await readFile(new URL("../public" + HOME_MODEL, import.meta.url));
   assert.equal(glb.toString("utf8", 0, 4), "glTF");
   const length = glb.readUInt32LE(12);
   const json = JSON.parse(glb.toString("utf8", 20, 20 + length));
@@ -157,4 +156,25 @@ test("el escalonado respeta el retraso y termina en 1", async () => {
   assert.equal(easeInOut(0), 0);
   assert.equal(easeInOut(1), 1);
   assert.equal(easeInOut(Number.NaN), 0);
+});
+
+test("los modelos publicados existen, conservan piezas clave y respetan su presupuesto de peso", async () => {
+  const { readFile, stat } = await import("node:fs/promises");
+  const { HOME_MODEL, CHALLENGER_MODEL } = await import("../src/models.mjs");
+  const budget = { [HOME_MODEL]: 1_500_000, [CHALLENGER_MODEL]: 850_000 };
+  for (const [model, max] of Object.entries(budget)) {
+    assert.match(model, /-v\d+\.glb$/, "nombre versionado para la caché inmutable");
+    const url = new URL("../public" + model, import.meta.url);
+    const { size } = await stat(url);
+    assert.ok(size <= max, model + " pesa " + size + " bytes");
+    const glb = await readFile(url);
+    const json = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
+    assert.ok(json.asset.copyright || json.asset.extras?.license, model + " sin atribución");
+  }
+  const home = await readFile(new URL("../public" + HOME_MODEL, import.meta.url));
+  const names = new Set(
+    JSON.parse(home.toString("utf8", 20, 20 + home.readUInt32LE(12))).nodes.map((n) => n.name),
+  );
+  // Puertas del visor del portal.
+  for (const door of ["BodyDoorLColor1", "BodyDoorRColor1"]) assert.ok(names.has(door), door);
 });

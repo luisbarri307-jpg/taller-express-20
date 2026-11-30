@@ -312,4 +312,5 @@ It is important to use the [glTF Validator](https://github.khronos.org/glTF-Vali
 
 ## Adaptación para Taller Express (2026-11-25)
 `deportivo-optimized.glb`: derivado simplificado de Car Concept, con compresión Meshopt y texturas WebP reducidas. Conserva la atribución y licencia CC BY 4.0 del original indicadas arriba.
-`deportivo-interactivo.glb`: adaptación con Meshopt, WebP y simplificación al 55 %, conservando jerarquías y pivotes para abrir puertas. 26 de noviembre de 2026.
+`deportivo-interactivo.glb` (sustituido): adaptación con Meshopt, WebP y simplificación al 55 %, conservando jerarquías y pivotes para abrir puertas. 26 de noviembre de 2026.
+`deportivo-interactivo-v2.glb`: derivado del anterior con simplificación por pieza (123,151 a 74,725 triángulos), texturas WebP hasta 512 y Meshopt de nivel alto; jerarquía, nombres y pivotes sin cambios. 30 de noviembre de 2026.

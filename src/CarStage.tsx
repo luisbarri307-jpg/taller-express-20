@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import "./inspection.css";
 import { RotateCcw, Move3D } from "lucide-react";
 import { repairZones } from "./vehicle-catalog.mjs";
+import { CHALLENGER_MODEL, HOME_MODEL } from "./models.mjs";
 
 type Zone = keyof typeof repairZones;
 type View = "exterior" | "interior" | "inferior";
@@ -260,10 +261,8 @@ export default function CarStage({
         const loader = new loaderModule.GLTFLoader().setMeshoptDecoder(
           meshoptModule.MeshoptDecoder,
         );
-        const asset = specific
-          ? "challenger-optimized.glb"
-          : "deportivo-interactivo.glb";
-        const response = await fetch("/models/" + asset, {
+        const asset = specific ? CHALLENGER_MODEL : HOME_MODEL;
+        const response = await fetch(asset, {
           signal: abort.signal,
         });
         if (!response.ok) throw new Error("Modelo no disponible");

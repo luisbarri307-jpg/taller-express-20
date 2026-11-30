@@ -1,7 +1,7 @@
 // Inicio Express 3D: catálogo de sistemas, selección persistente y reglas de despiece.
 // Sin dependencias del navegador para poder probarlo con node:test.
 //
-// Las piezas (`parts`) son nombres de nodos de public/models/deportivo-interactivo.glb
+// Las piezas (`parts`) son nombres de nodos del modelo HOME_MODEL de src/models.mjs
 // («Car Concept», CC BY 4.0). Es un modelo de referencia: la correspondencia entre un
 // sistema y una pieza es semántica, no geométrica. Cuando el modelo no tiene la pieza
 // real (suspensión, transmisión, climatización) el sistema se marca `approximate` y la

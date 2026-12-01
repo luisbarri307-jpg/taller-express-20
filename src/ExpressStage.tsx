@@ -222,6 +222,11 @@ export default function ExpressStage({
           framing = next;
         }
         controls.maxDistance = 11 * framing;
+        // En vertical la barra de botones ocupa la parte baja: el auto sube para
+        // quedar centrado en el espacio libre y no pegado a la barra.
+        if (camera.aspect < 1)
+          camera.setViewOffset(el.clientWidth, el.clientHeight, 0, el.clientHeight * 0.12, el.clientWidth, el.clientHeight);
+        else camera.clearViewOffset();
         camera.updateProjectionMatrix();
         renderer.setSize(el.clientWidth, el.clientHeight);
         kick(50);

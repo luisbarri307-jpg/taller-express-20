@@ -38,7 +38,7 @@ const car = (entry) => ({
   ...entry,
   label: [entry.brand, entry.name, entry.year].filter(Boolean).join(" "),
   make: normalize(entry.brand),
-  file: "/models/real/" + entry.id + "-v1.glb",
+  file: "/models/real/" + entry.id + "-v2.glb",
   commercial: LICENSES[/** @type {keyof typeof LICENSES} */ (entry.license)],
   source: entry.source.startsWith("https://") ? entry.source : SKETCHFAB + entry.source,
 });
@@ -127,7 +127,7 @@ export const REAL_MODELS = Object.freeze([
     make: "nissan",
     models: ["versa", "tiida"],
     body: "hatch",
-    file: "/models/real/nissan-versa-v1.glb",
+    file: "/models/real/nissan-versa-v2.glb",
     frontAxis: "-z",
     author: "Velrifea",
     license: "CC BY 4.0",

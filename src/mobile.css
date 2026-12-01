@@ -1,0 +1,110 @@
+/* Distribución en celular. Se carga al final: corrige lo que las capas anteriores
+   dejan apretado en pantallas angostas (tarjetas anidadas, botones disparejos,
+   visor con huecos y el botón del asistente encima del contenido). */
+@media (max-width: 700px) {
+  /* Menos relleno acumulado: el contenido usa el ancho de la pantalla. */
+  .portal-content {
+    padding-inline: 12px;
+  }
+  .portal-block {
+    margin-top: 18px;
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+  .vehicle-scan.wide {
+    padding: 16px 14px;
+  }
+  .portal-block .service-row {
+    padding: 14px;
+  }
+
+  /* Fichas de vehículo compactas: icono, nombre y placa en línea; botón a lo ancho. */
+  .vehicle-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .vehicle-grid article {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 14px;
+  }
+  .vehicle-grid article > svg {
+    grid-row: span 2;
+  }
+  .vehicle-grid article :is(h3, p) {
+    margin: 0;
+  }
+  .vehicle-grid article > button {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  /* Acciones del resumen: la principal a lo ancho y las otras dos parejas. */
+  .garage-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .garage-actions > :is(a, button) {
+    width: 100%;
+    justify-content: center;
+  }
+  .garage-actions > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Visor: sin hueco bajo el auto y con los botones en una sola fila deslizable
+     que no tapa el vehículo. */
+  .service-stage {
+    min-height: 0;
+  }
+  .service-stage .car-stage {
+    height: 400px;
+  }
+  .service-stage .canvas-host {
+    inset: 56px 0 52px;
+  }
+  .car-stage .inspection-toolbar {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    gap: 6px;
+  }
+  .car-stage .inspection-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .car-stage .inspection-toolbar button {
+    flex: none;
+    padding: 7px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* Visor del auto real: la barra (botones y colores) ocupa dos filas en el
+     celular; el dibujo empieza debajo para que no tape el auto desarmado. */
+  .real-car .real-stage {
+    min-height: 430px;
+  }
+  .real-car .real-canvas {
+    top: 96px;
+    bottom: 44px;
+  }
+
+  /* El asistente flotante es más pequeño y la página deja espacio para él al final. */
+  .assistant-launcher {
+    width: 50px;
+    height: 50px;
+  }
+  .assistant-chat {
+    right: 12px;
+  }
+  main.portal {
+    padding-bottom: 84px;
+  }
+}

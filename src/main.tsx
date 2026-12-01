@@ -25,6 +25,7 @@ import {
 import {
   useMemo,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   lazy,
@@ -36,7 +37,7 @@ import { ExpressExplorer } from "./express-explorer";
 import { VehicleScan } from "./vehicle-scan";
 import { readVehicleBody, saveVehicleLook } from "./photo-utils";
 import { vehicleKey } from "./vehicle-preview.mjs";
-import { Faq, FinalCta, HowItWorks, PlatformFeatures, ScanFlow } from "./home-sections";
+import { Faq, FinalCta, HowItWorks, PlatformFeatures } from "./home-sections";
 import "./home.css";
 import { useServiceSelection } from "./service-selection";
 import {
@@ -253,7 +254,7 @@ function App() {
   }, []);
   useEffect(() => {
     if (
-      ["#explorar", "#como-funciona", "#registro-foto", "#plataforma", "#preguntas", "#accesos"].includes(hash)
+      ["#explorar", "#como-funciona", "#plataforma", "#preguntas", "#accesos"].includes(hash)
     )
       requestAnimationFrame(() =>
         document.getElementById(hash.slice(1))?.scrollIntoView(),
@@ -261,6 +262,10 @@ function App() {
   }, [hash]);
   const isAccess = hash.startsWith("#acceso/"),
     isPortal = hash === "#mi-taller" || hash.startsWith("#mi-taller/");
+  // El inicio conserva su diseño original; el sistema de diseño nuevo aplica al resto.
+  useLayoutEffect(() => {
+    document.body.classList.toggle("is-home", !isAccess && !isPortal);
+  }, [isAccess, isPortal]);
   const requestedRole = hash.split("/")[1];
   const emailParams = new URLSearchParams(location.search);
   const emailTarget = serviceEmailTarget(
@@ -441,40 +446,41 @@ function Home({ signedIn }: { signedIn: boolean }) {
           />
         </picture>
         <div className="hero-shade" />
-        <div className="hero-v2">
-          <p className="hero-kicker">
-            <span className="hero-dot" aria-hidden="true" /> Taller automotriz con seguimiento en línea
-          </p>
+        <div className="hero-copy">
+          <p className="eyebrow">PRECISIÓN. CARÁCTER. CONFIANZA.</p>
           <h1 id="hero-title">
-            Tu auto en el taller,
-            <br />
-            <span>bajo tu control.</span>
+            TALLER <span>EXPRESS</span>
           </h1>
-          <p className="hero-lead">
-            Registra tu auto con una foto, ve su modelo en 3D y sigue el
-            diagnóstico, la cotización y cada avance desde tu celular.
-          </p>
+        </div>
+        <div className="hero-bottom">
+          <div>
+            <span className="tiny-label">TALLER AUTOMOTRIZ · SEGUIMIENTO EN LÍNEA</span>
+            <p>
+              Diagnóstico, reparación y cada avance
+              <br />
+              de tu auto, en tiempo real.
+            </p>
+            <ul className="hero-proof" aria-label="Lo que incluye cada servicio">
+              <li><CheckCircle2 size={15} aria-hidden="true" /> Cotización antes de reparar</li>
+              <li><CheckCircle2 size={15} aria-hidden="true" /> Avances con fotos</li>
+              <li><CheckCircle2 size={15} aria-hidden="true" /> Chat con tu mecánico</li>
+            </ul>
+          </div>
           <div className="hero-actions">
-            <a
-              className="primary btn-lg"
-              href={signedIn ? "#mi-taller/vehiculos" : "#acceso/cliente"}
-            >
-              Registrar mi auto <ArrowUpRight />
-            </a>
-            <a className="outline btn-lg" href="#explorar">
+            <a className="outline glass-control" href="#explorar">
               Explorar en 3D <ArrowRight size={18} />
             </a>
+            <a
+              className="primary glass-control glass-control-accent"
+              href={signedIn ? "#mi-taller/solicitudes" : "#acceso/cliente"}
+            >
+              Solicitar un servicio <ArrowUpRight />
+            </a>
           </div>
-          <ul className="hero-proof" aria-label="Lo que incluye cada servicio">
-            <li><CheckCircle2 size={16} aria-hidden="true" /> Cotización antes de reparar</li>
-            <li><CheckCircle2 size={16} aria-hidden="true" /> Avances con fotos</li>
-            <li><CheckCircle2 size={16} aria-hidden="true" /> Chat directo con tu mecánico</li>
-          </ul>
         </div>
       </section>
       <ExpressExplorer signedIn={signedIn} />
       <HowItWorks signedIn={signedIn} />
-      <ScanFlow signedIn={signedIn} />
       <PlatformFeatures />
       <Faq />
       <FinalCta signedIn={signedIn} />

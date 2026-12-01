@@ -91,3 +91,9 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
 - **Límites:**
   - La carrocería y el color se guardan en el navegador del cliente: el mecánico ve la carrocería del catálogo. Para compartirlos hace falta una migración (columnas `body_type` y `color` en `vehicles`), que requiere tu autorización.
   - No se probó el registro con sesión real en producción.
+
+## 2026-11-30 · El inicio vuelve a su diseño anterior
+- Por decisión del propietario, el inicio regresa al diseño publicado con el PR #5: hero «TALLER EXPRESS» sobre la foto, tipografía Barlow, botones anteriores y secciones «Cómo funciona», «La plataforma», «Preguntas frecuentes» y cierre. Se conserva la corrección de las tarjetas duplicadas (sin «Servicios», «Accesos por perfil» ni «Cómo empezar»).
+- Se retiran del inicio el nuevo hero y la sección «Registro con foto». El registro con foto sigue disponible dentro de Mi taller → Vehículos.
+- El sistema de diseño (`src/design-system.css`) ahora aplica solo fuera del inicio: la app marca `body.is-home` antes del primer pintado y las reglas nuevas usan `body:not(.is-home)`. Acceso y portal mantienen tipografía, botones y campos nuevos.
+- Verificado en el navegador: el inicio coincide con producción y la página de acceso usa el diseño nuevo. 88/88 pruebas y compilación correctas.

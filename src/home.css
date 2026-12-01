@@ -303,38 +303,3 @@
     transition: none;
   }
 }
-
-/* ---- Registro con foto (diagrama) ---------------------------------------- */
-.scan-figure {
-  margin: 0;
-  padding: var(--s-8, 32px);
-  border-radius: var(--r-lg, 20px);
-  border: 1px solid var(--c-line, rgba(240, 242, 245, 0.09));
-  background: linear-gradient(180deg, var(--c-surface, #171a20), var(--c-bg-raised, #121419));
-  color: var(--c-text, #f0f2f5);
-}
-.scan-figure svg {
-  display: block;
-  width: 100%;
-  max-width: 880px;
-  height: auto;
-  margin: 0 auto;
-  font-family: var(--font-body, sans-serif);
-}
-.scan-figure figcaption {
-  max-width: 720px;
-  margin: var(--s-6, 24px) auto 0;
-  text-align: center;
-  font-size: var(--fs-sm, 14px);
-  line-height: 1.6;
-  color: var(--c-text-2, #b4b9c2);
-}
-@media (max-width: 650px) {
-  .scan-figure {
-    padding: var(--s-4, 16px);
-    overflow-x: auto;
-  }
-  .scan-figure svg {
-    min-width: 620px;
-  }
-}

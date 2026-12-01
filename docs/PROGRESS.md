@@ -170,3 +170,17 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
 - **Prueba real del detector** con imágenes del proyecto convertidas a JPEG: dos fotos de autos y una de un Porsche en taller fueron aprobadas; un primer plano de motor con un mecánico fue rechazado con «Solo se permiten imágenes donde se vea claramente un auto.» (422).
 - **Ajuste en `src/vehicle-scan.tsx`:** si la IA indica que la foto no es un auto, ahora se descarta la imagen y no se llena ningún dato. Antes solo mostraba el aviso y dejaba la foto en pantalla. Verificado en el navegador con respuesta simulada: aviso visible, sin foto y sin carrocería.
 - **Pruebas:** 91/91 y compilación correctas.
+
+## 2026-11-30 · Carrocería y color en la base (migración preparada) y acceso del equipo en móvil
+- **Migración autorizada por el propietario, todavía no aplicada:** el conector de Supabase de esta sesión solo ve los proyectos «Reportes vecinales» y «grandpet»; el de Taller Express es `tzgnunvnwducgzhdckdk`. No se aplicó en otro proyecto.
+  - Archivo `supabase/vehicle-look.sql`: columnas opcionales `body_type` (lista cerrada) y `color` (`#rrggbb`) en `vehicles`, con restricciones. Las políticas RLS actuales las cubren.
+- **Código compatible antes y después de aplicarla:**
+  - `src/validation.mjs`: `vehicleLook` valida la carrocería y el color de AI Scan y descarta valores fuera de la lista.
+  - `lib/workshop.mjs`: al registrar un vehículo envía carrocería y color; si la columna no existe (`42703`/`PGRST204`) registra sin ellos. La lectura de registros pide las columnas nuevas y vuelve a la consulta anterior si faltan.
+  - `src/main.tsx`: envía los datos al registrar y, al cargar los registros, toma la carrocería y el color de la base para el visor 3D. Así el mecánico y el administrador ven el mismo auto que el cliente.
+- **Corregido: en móvil no se podía tocar «Acceso de trabajador» ni «Acceso de administrador».**
+  - Causa: el ícono decorativo del bloque final del inicio (`.final-mark`) quedaba encima de los enlaces.
+  - Arreglo en `src/home.css`: `pointer-events: none` en el ícono y un área de toque más alta en los enlaces, sin cambio visual.
+  - Verificado a 375 px tocando ambos enlaces: abren su pantalla de acceso.
+- **Pruebas:** 92/92 (1 nueva: validación de carrocería y color) y compilación correctas.
+- **Siguiente:** aplicar `supabase/vehicle-look.sql` en el proyecto de Taller Express (editor SQL de Supabase o conectando esa cuenta).

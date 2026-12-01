@@ -8,6 +8,7 @@ import {
   registrationInput,
   validateLogin,
   validateVehicle,
+  vehicleLook,
   validateRequest,
   validateEmail,
   validateDirectory,
@@ -101,6 +102,8 @@ type Vehicle = {
   model: string;
   plate: string;
   customer_id?: string;
+  body_type?: string | null;
+  color?: string | null;
 };
 const serviceStates = {
   recibida: "Recibida",
@@ -2311,6 +2314,14 @@ function Portal({
       if (!quiet) setError("");
       const records: Records = await api("records");
       if (refreshVersion.current !== version) return;
+      // Carrocería y color guardados en la base: el visor 3D los toma de aquí
+      // en cualquier navegador (cliente, mecánico o administrador).
+      for (const v of records.vehicles ?? [])
+        if (v.body_type || v.color)
+          saveVehicleLook(vehicleKey(v), {
+            body: v.body_type ?? undefined,
+            color: v.color ?? undefined,
+          });
       setData(records);
       if (!quiet) setRevision((current) => current + 1);
     } catch (e) {
@@ -2389,7 +2400,9 @@ function Portal({
       const payload =
         route === "requests" && file instanceof File && file.size
           ? { ...checked, photo: await encodePhoto(file) }
-          : checked;
+          : route === "vehicles"
+            ? { ...checked, ...vehicleLook(input) }
+            : checked;
       const result = await api(route, payload);
       form.reset();
       if (route === "vehicles") {

@@ -5,6 +5,7 @@ import {
   validateAccount,
   validateEmail,
   validateVehicle,
+  vehicleLook,
   validatePlate,
   validateRequest,
 } from "../src/validation.mjs";
@@ -102,4 +103,18 @@ test("solicitud exige vehículo UUID y descripción con límite", () => {
       description: "x".repeat(2001),
     }),
   );
+});
+
+test("carrocería y color del registro con foto son opcionales y se validan", () => {
+  assert.deepEqual(vehicleLook({}), {});
+  assert.deepEqual(vehicleLook({ scan_body: "suv", scan_color: "#3B3E46" }), {
+    body_type: "suv",
+    color: "#3b3e46",
+  });
+  assert.deepEqual(vehicleLook({ scan_body: "tanque", scan_color: "rojo" }), {});
+  assert.deepEqual(vehicleLook({ body_type: "pickup", color: "#aabbcc" }), {
+    body_type: "pickup",
+    color: "#aabbcc",
+  });
+  assert.deepEqual(vehicleLook(null), {});
 });

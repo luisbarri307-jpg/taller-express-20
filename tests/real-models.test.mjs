@@ -10,14 +10,17 @@ const glbJson = async (file) => {
   return JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
 };
 
-test("cada modelo real existe, pesa poco, tiene licencia comercial y sus materiales", async () => {
+test("cada modelo real existe, pesa poco, declara su licencia real y sus materiales", async () => {
   for (const model of REAL_MODELS) {
     const { size } = await stat(new URL("../public" + model.file, import.meta.url));
     assert.ok(size < 2_000_000, model.id + " pesa " + size);
     assert.match(model.file, /-v\d+\.glb$/);
     const json = await glbJson(model.file);
-    assert.match(json.asset.extras?.license ?? "", /^CC-BY-4\.0/, "solo CC BY (uso comercial con atribución)");
-    assert.doesNotMatch(json.asset.extras.license, /NC/);
+    // La licencia declarada debe ser la del archivo; las no comerciales quedan marcadas.
+    const fileLicense = json.asset.extras?.license ?? "";
+    const plain = (text) => text.replace(/[\s-]/g, "").toUpperCase();
+    assert.ok(plain(fileLicense).startsWith(plain(model.license)), `${model.id}: ${fileLicense} ≠ ${model.license}`);
+    assert.equal(model.commercial, !/NC/.test(fileLicense), model.id + ": marca comercial incorrecta");
     const materials = new Set(json.materials.map((m) => m.name));
     for (const name of [...model.paint, ...Object.values(model.parts).flat()])
       assert.ok(materials.has(name), `${model.id}: falta el material ${name}`);

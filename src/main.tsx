@@ -19,7 +19,6 @@ import {
   UUID,
 } from "./validation.mjs";
 import {
-  hasSpecificModel,
   repairZones,
   searchVehicles,
 } from "./vehicle-catalog.mjs";
@@ -763,7 +762,7 @@ function VehicleCatalog({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Ej. Nissan Versa"
+          placeholder="Ej. Volkswagen Jetta"
         />
       </label>
       <p className="muted" role="status">
@@ -807,7 +806,7 @@ function VehicleCatalog({
               ) : (
                 <span>{title}</span>
               )}
-              {hasSpecificModel(car) && <small>Modelo 3D disponible</small>}
+              <small>Modelo 3D con licencia</small>
             </li>
           );
         })}

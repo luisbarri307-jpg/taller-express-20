@@ -3,9 +3,13 @@ import type * as THREE from "three";
 // Ajustes de costo de render compartidos por los visores 3D.
 // Objetivo: que una gráfica integrada en una ventana grande no congele la página.
 
-/** Resolución inicial: nítida pero sin exceder 1.25× (el costo crece con el cuadrado). */
+/**
+ * Resolución inicial: nítida pero acotada (el costo crece con el cuadrado). En el
+ * celular no hay MSAA y las pantallas son de 2× o 3×: a 1× el auto se veía en
+ * escalones, así que se usa 1.5×.
+ */
 export function initialPixelRatio(compact: boolean) {
-  return Math.min(devicePixelRatio, compact ? 1 : 1.25);
+  return Math.min(devicePixelRatio, compact ? 1.5 : 1.25);
 }
 
 /** MSAA solo cuando la densidad de píxeles no lo hace innecesario. */

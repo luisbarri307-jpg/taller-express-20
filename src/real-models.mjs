@@ -17,7 +17,8 @@ const normalize = (text) =>
  *   id: string, label: string, brand: string, name: string, year?: number,
  *   make: string, models: string[], body: string,
  *   file: string, frontAxis: "+z" | "-z", author: string, license: string, commercial: boolean,
- *   source: string, paint: string[], parts: Record<string, string[]>, note?: string
+ *   source: string, paint: string[], parts: Record<string, string[]>, note?: string,
+ *   explode?: Readonly<Record<string, import("./service-explorer.mjs").ExplodeSpec>>
  * }} RealModel
  */
 
@@ -41,6 +42,79 @@ const car = (entry) => ({
   commercial: LICENSES[/** @type {keyof typeof LICENSES} */ (entry.license)],
   source: entry.source.startsWith("https://") ? entry.source : SKETCHFAB + entry.source,
 });
+
+/** @param {string[]} nodes @param {import("./service-explorer.mjs").ExplodeSpec} spec */
+const pieces = (nodes, spec) => nodes.map((node) => [node, Object.freeze(spec)]);
+
+const DOOR_FRONT = { outX: 1.05, outZ: 0, up: 0.05, delay: 0.04 };
+const DOOR_REAR = { outX: 1.05, outZ: 0, up: 0.05, delay: 0.08 };
+const TRUNK = { outX: 0, outZ: 0.8, up: 0.55, delay: 0.06 };
+const ROOF = { outX: 0, outZ: 0, up: 1.05, delay: 0.1 };
+const LIGHTS = { outX: 0, outZ: 0.6, up: 0.1, delay: 0.12 };
+const RIMS = { outX: 1.25, outZ: 0, up: 0, delay: 0.2 };
+const DASH = { outX: 0, outZ: 0.2, up: 0.4, delay: 0.24 };
+
+// Despiece completo, igual que el auto del inicio. Cada clave es el inicio del
+// nombre del nodo en el GLB (ver explodeSpecFor). Lo que no aparece (carrocería,
+// interior base, frenos traseros) se queda en su lugar. Unidades del mundo con
+// el auto a 4.4 m. Ambos Jetta son del mismo autor y comparten la estructura.
+/** @param {[string, import("./service-explorer.mjs").ExplodeSpec][]} extra */
+const jettaExplode = (extra) =>
+  Object.freeze(
+    Object.fromEntries([
+      ...pieces(["Ext_Door_FL", "Ext_Door_FR", "Ext_Door_Limiter_FL", "Ext_Door_Limiter_FR"], DOOR_FRONT),
+      ...pieces(["Ext_Door_RL", "Ext_Door_RR", "Ext_Door_Limiter_RL", "Ext_Door_Limiter_RR"], DOOR_REAR),
+      ...pieces(["Int_Door_FL", "Int_Door_FR"], { outX: 0.6, outZ: 0, up: 0.05, delay: 0.1 }),
+      ...pieces(["Int_Door_RL", "Int_Door_RR"], { outX: 0.6, outZ: 0, up: 0.05, delay: 0.12 }),
+      ...pieces(["Ext_Trunk_Lid", "Int_Trunk_Lid"], TRUNK),
+      ...pieces(["Ext_Sun_Roof", "Ext_Window_Roof"], ROOF),
+      ...pieces(["Ext_Window_Windshield", "Int_Window_Windshield"], { outX: 0, outZ: 0.55, up: 0.65, delay: 0.14 }),
+      ...pieces(["Ext_Window_Rear_Windshield", "Int_Window_Rear_Windshield"], { outX: 0, outZ: 0.45, up: 0.75, delay: 0.14 }),
+      ...pieces(["Ext_Window_Rear_L", "Ext_Window_Rear_R", "Int_Window_Rear_L", "Int_Window_Rear_R"], { outX: 0.45, outZ: 0, up: 0.45, delay: 0.16 }),
+      ...pieces(["Ext_Headlight"], LIGHTS),
+      ...pieces(["Tire_FL", "Tire_FR", "Tire_RL", "Tire_RR"], { outX: 0.95, outZ: 0, up: 0, delay: 0.18 }),
+      // Los frenos delanteros salen poco: quedan a la vista al retirar las ruedas.
+      ...pieces(["Ext_Brake_FL", "Ext_Brake_FR"], { outX: 0.3, outZ: 0, up: 0, delay: 0.24 }),
+      ...pieces(["Int_SW"], { outX: 0, outZ: 0.3, up: 0.55, delay: 0.26 }),
+      ...pieces(["Int_Center"], DASH),
+      ...extra,
+    ]),
+  );
+
+const JETTA_SPORTLINE_EXPLODE = jettaExplode([
+  ...pieces(["Ext_Trunk_Lid_Light"], TRUNK),
+  ...pieces(["Wind_Deflector_A", "Wind_Deflector_B"], ROOF),
+  ...pieces(["Ext_Taillight"], LIGHTS),
+  ...pieces(["Rim_Singapore_17_FL", "Rim_Tinker_16_FR", "Rim_Tinker_16_RL", "Rim_Tinker_16_RR"], RIMS),
+  ...pieces(["Int_Seats_SCS", "Int_Cupholder_Rest", "Int_Cupholder_Strap"], { outX: 0, outZ: 0, up: 0.6, delay: 0.22 }),
+  ...pieces(["Int_Dashboard_Trim"], DASH),
+]);
+
+// En el Jetta 2021 los asientos van dentro del interior base: se quedan con él.
+const JETTA_EXPLODE = jettaExplode([
+  ...pieces(["Ext_Taillight_Trunk"], TRUNK),
+  ...pieces(["Int_Wind_Deflector_A", "Int_Wind_Deflector_B"], ROOF),
+  ...pieces(["Ext_Taillight_Body", "Ext#Lights_Glass", "Ext#Glow"], LIGHTS),
+  ...pieces(["Rim_Tornado_17_FL", "Rim_Tornado_17_FR", "Rim_Tornado_17_RL", "Rim_Tornado_17_RR"], RIMS),
+  ...pieces(["Int_Controls"], DASH),
+]);
+
+/**
+ * Movimiento de despiece para un nodo del GLB. La clave más larga que sea el
+ * inicio del nombre gana; después de la clave debe venir «#», «_» o nada, para
+ * que «Ext_Door_FL» no tome «Ext_Door_FLX».
+ * @param {RealModel} model @param {string} name
+ */
+export function explodeSpecFor(model, name) {
+  let best;
+  for (const key of Object.keys(model.explode ?? {}))
+    if (
+      (name === key || name.startsWith(key + "#") || name.startsWith(key + "_")) &&
+      key.length > (best?.length ?? 0)
+    )
+      best = key;
+  return best ? model.explode?.[best] : undefined;
+}
 
 /** @type {readonly RealModel[]} */
 export const REAL_MODELS = Object.freeze([
@@ -292,6 +366,7 @@ export const REAL_MODELS = Object.freeze([
     source: "2021-volkswagen-jetta-b8c9fd98fb104e5abb55ca5926259d2f",
     paint: ["CarPaint"],
     parts: { llantas: ["Tire"], cristales: ["Windwos"], calaveras: ["red_glass"] },
+    explode: JETTA_EXPLODE,
   }),
   car({
     id: "vw-jetta-sportline", brand: "Volkswagen", name: "Jetta Sportline", year: 2025,
@@ -300,6 +375,7 @@ export const REAL_MODELS = Object.freeze([
     source: "2025-volkswagen-jetta-sportline-4f7e37d4dcd44c6a99651bd5a7acb7b1",
     paint: ["CarPaint"],
     parts: { llantas: ["Tire"], cristales: ["D_glass"], calaveras: ["Glass_Red"] },
+    explode: JETTA_SPORTLINE_EXPLODE,
   }),
 ]);
 
@@ -314,7 +390,9 @@ export function realModelFor(vehicle) {
   if (!vehicle) return undefined;
   const rawMake = normalize(vehicle.make);
   const make = MAKE_ALIASES[/** @type {keyof typeof MAKE_ALIASES} */ (rawMake)] ?? rawMake;
-  const model = normalize(vehicle.model);
+  // La IA a veces repite la marca en el modelo («Volkswagen Jetta»).
+  let model = normalize(vehicle.model);
+  for (const name of [rawMake, make]) if (name && model.startsWith(name)) model = model.slice(name.length);
   let best;
   let length = 0;
   for (const entry of REAL_MODELS) {

@@ -25,6 +25,7 @@ import {
 import {
   useMemo,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   lazy,
@@ -33,6 +34,9 @@ import {
 } from "react";
 import { createRoot } from "react-dom/client";
 import { ExpressExplorer } from "./express-explorer";
+import { VehicleScan } from "./vehicle-scan";
+import { readVehicleBody, saveVehicleLook } from "./photo-utils";
+import { vehicleKey } from "./vehicle-preview.mjs";
 import { Faq, FinalCta, HowItWorks, PlatformFeatures } from "./home-sections";
 import "./home.css";
 import { useServiceSelection } from "./service-selection";
@@ -72,6 +76,10 @@ import "@fontsource/barlow/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "./public.css";
 import "./interior-depth.css";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
+// Siempre al final: unifica tipografía, botones, campos y espaciado.
+import "./design-system.css";
 const CarStage = lazy(() => import("./CarStage"));
 const PortalAssistant = lazy(() =>
   import("./workshop-assistant").then(({ WorkshopAssistant }) => ({
@@ -254,6 +262,10 @@ function App() {
   }, [hash]);
   const isAccess = hash.startsWith("#acceso/"),
     isPortal = hash === "#mi-taller" || hash.startsWith("#mi-taller/");
+  // El inicio conserva su diseño original; el sistema de diseño nuevo aplica al resto.
+  useLayoutEffect(() => {
+    document.body.classList.toggle("is-home", !isAccess && !isPortal);
+  }, [isAccess, isPortal]);
   const requestedRole = hash.split("/")[1];
   const emailParams = new URLSearchParams(location.search);
   const emailTarget = serviceEmailTarget(
@@ -806,10 +818,16 @@ function VehicleViewer({
   vehicle,
   zone = "general",
 }: {
-  vehicle?: Pick<Vehicle, "make" | "model"> | null;
+  vehicle?: (Pick<Vehicle, "make" | "model"> & { plate?: string }) | null;
   zone?: RepairZone;
 }) {
-  const preview = useMemo(() => vehiclePreview(vehicle), [vehicle]);
+  const preview = useMemo(
+    () =>
+      vehicle
+        ? vehiclePreview(vehicle, { body: readVehicleBody(vehicleKey(vehicle)) })
+        : null,
+    [vehicle],
+  );
   const specific = preview?.kind === "exact";
   return (
     <div className="service-viewer">
@@ -821,7 +839,9 @@ function VehicleViewer({
       <p className="muted">
         {specific
           ? "Modelo 3D del Dodge Challenger R/T."
-          : preview?.kind === "reference"
+          : preview?.kind === "scanned"
+            ? "Modelo 3D generado con la carrocería y el color de tu foto. Puedes cambiar el color arriba a la derecha."
+            : preview?.kind === "reference"
             ? "Modelo 3D generado con las proporciones de este modelo. Elige su color arriba a la derecha."
             : preview
               ? "Modelo 3D generado con proporciones típicas de su carrocería. Elige su color arriba a la derecha."
@@ -2361,6 +2381,15 @@ function Portal({
           : checked;
       const result = await api(route, payload);
       form.reset();
+      if (route === "vehicles") {
+        // Carrocería y color de AI Scan para el modelo 3D de este vehículo.
+        // Se leen los valores capturados antes de reiniciar el formulario.
+        const vehicle = checked as { make: string; model: string; plate: string };
+        saveVehicleLook(vehicleKey(vehicle), {
+          body: String(input.scan_body || "") || undefined,
+          color: String(input.scan_color || "") || undefined,
+        });
+      }
       if (route === "requests") {
         clearServicePhoto();
         clearExplorerSelection();
@@ -2707,6 +2736,7 @@ function Portal({
                   tabIndex={-1}
                   onSubmit={(e) => save(e, "vehicles")}
                 >
+                  <VehicleScan />
                   <VehicleCatalog selectable />
                   <label>
                     Marca

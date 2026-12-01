@@ -73,3 +73,27 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
   - Modelos: `gemini-3.5-flash-lite` y respaldo `gemini-4-hydrogen` (se retiró `gemini-3.8-flash`, que no existe).
 - **Pruebas**: 7 nuevas del asistente (base de conocimiento, recuperación léxica y semántica, contexto por rol, validación, límite de uso, 401 sin sesión sin llamar a Gemini). Prueba real con la clave local: respuestas en 0.9–1.6 s, usando el estado y los avances reales del servicio y negándose a dar precios. `npm run check` aprobado.
 - **Límites**: `GEMINI_API_KEY` está configurada en Vercel solo para producción, así que en las vistas previas el asistente responde «no disponible». El límite de uso es por instancia.
+
+## 2026-11-30 · Sistema de diseño, nuevo hero y registro con foto (AI Scan)
+- **Skills usadas:** sistema de diseño (auditoría y tokens), investigación de usuarios (`docs/INVESTIGACION-USUARIOS.md`), textos UX (hero, botones con verbo, errores con causa y solución) y diagramas (figura «De una foto a tu auto en 3D»). La skill de paquetes de Unity no aplica a una web React y no se usó.
+- **Sistema de diseño** (`src/design-system.css`, `docs/SISTEMA-DE-DISENO.md`): la auditoría encontró 21 tamaños de letra, 17 radios y 274 colores escritos a mano. Ahora hay tokens de color, tipografía (Inter y Space Grotesk), espaciado de base 4, radios, elevación y movimiento; un botón único con variantes, tamaños y estados, y campos y tarjetas unificados para toda la app.
+- **Hero:** el titular pasa a ser la propuesta de valor («Tu auto en el taller, bajo tu control.»), con CTA «Registrar mi auto», alineado a la izquierda sobre la foto. Nueva sección «Registro con foto» con diagrama SVG del mecanismo.
+- **Registro con foto (AI Scan):**
+  - `POST /api/vehicle-scan` exige sesión, solo para cliente o administración, y comparte el límite de uso del asistente.
+  - Gemini Vision devuelve salida estructurada y validada: marca, modelo, carrocería, color y confianza. La foto no se guarda.
+  - `src/vehicle-scan.tsx` rellena marca y modelo, y muestra al instante el 3D con la carrocería y el color detectados.
+  - Si la confianza es menor a 60 % o la foto no es de un auto completo, no aplica nada sin confirmación.
+  - Al guardar, la carrocería y el color se recuerdan para ese vehículo (marca, modelo y placa) y el visor los usa.
+- **Pruebas:**
+  - 3 nuevas: normalización sin confiar en la IA, validación de foto y carrocería detectada sobre el catálogo. En total 88/88, con TypeScript y compilación correctos.
+  - En vivo con Gemini: un coupé reconocido como Nissan 350Z al 95 % en 1.9 s; la foto de un rin queda rechazada como «no es un vehículo completo».
+  - Navegador: flujo completo del componente con la respuesta simulada; inicio en escritorio y en móvil sin desbordes.
+- **Límites:**
+  - La carrocería y el color se guardan en el navegador del cliente: el mecánico ve la carrocería del catálogo. Para compartirlos hace falta una migración (columnas `body_type` y `color` en `vehicles`), que requiere tu autorización.
+  - No se probó el registro con sesión real en producción.
+
+## 2026-11-30 · El inicio vuelve a su diseño anterior
+- Por decisión del propietario, el inicio regresa al diseño publicado con el PR #5: hero «TALLER EXPRESS» sobre la foto, tipografía Barlow, botones anteriores y secciones «Cómo funciona», «La plataforma», «Preguntas frecuentes» y cierre. Se conserva la corrección de las tarjetas duplicadas (sin «Servicios», «Accesos por perfil» ni «Cómo empezar»).
+- Se retiran del inicio el nuevo hero y la sección «Registro con foto». El registro con foto sigue disponible dentro de Mi taller → Vehículos.
+- El sistema de diseño (`src/design-system.css`) ahora aplica solo fuera del inicio: la app marca `body.is-home` antes del primer pintado y las reglas nuevas usan `body:not(.is-home)`. Acceso y portal mantienen tipografía, botones y campos nuevos.
+- Verificado en el navegador: el inicio coincide con producción y la página de acceso usa el diseño nuevo. 88/88 pruebas y compilación correctas.

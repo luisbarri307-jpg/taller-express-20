@@ -78,12 +78,38 @@ const previews = new Map(
   ]),
 );
 
-export function vehiclePreview(vehicle) {
+/** Clave estable por vehículo: marca + modelo + placa (la placa es única por cliente). */
+export function vehicleKey(vehicle) {
+  return key(vehicle.make + vehicle.model) + (vehicle.plate ? ":" + key(vehicle.plate) : "");
+}
+
+/** Proporciones típicas por carrocería, para la detectada por IA. */
+const BODY_SPECS = {
+  sedan: [4.52, 1.78, 1.46, "sedan"],
+  hatch: [4.1, 1.75, 1.48, "hatch"],
+  coupe: [4.6, 1.85, 1.35, "coupe"],
+  suv: [4.6, 1.85, 1.68, "suv"],
+  utility: [3.9, 1.72, 1.75, "utility"],
+  pickup: [5.3, 1.9, 1.82, "pickup"],
+};
+
+/**
+ * @param {{make:string, model:string, plate?:string} | null | undefined} vehicle
+ * @param {{body?: string}} [look] carrocería detectada por AI Scan (tiene prioridad)
+ */
+export function vehiclePreview(vehicle, look) {
   if (!vehicle) return null;
-  const id = key(vehicle.make + vehicle.model);
+  const id = vehicleKey(vehicle);
   if (hasSpecificModel(vehicle)) return { id, kind: "exact" };
+  const scanned = look?.body && BODY_SPECS[look.body];
+  if (scanned) {
+    const base = previews.get(key(vehicle.make + vehicle.model));
+    // Si el catálogo conoce el modelo, se conservan sus medidas con la carrocería detectada.
+    const specs = base && base.specs[3] === look.body ? base.specs : scanned;
+    return { id, kind: "scanned", specs, version: base?.version ?? 0 };
+  }
   const matched =
-    previews.get(id) ??
+    previews.get(key(vehicle.make + vehicle.model)) ??
     [...previews.values()].find(
       ({ car }) =>
         key(car.make) === key(vehicle.make) &&

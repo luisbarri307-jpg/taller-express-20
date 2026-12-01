@@ -43,10 +43,13 @@ export default function CarStage({
   specific = false,
   preview,
   zone = "general",
+  color,
 }: {
   specific?: boolean;
   preview?: ReturnType<typeof vehiclePreview>;
   zone?: Zone;
+  /** Color inicial (p. ej. el detectado por AI Scan); tiene prioridad sobre el guardado. */
+  color?: string;
 }) {
   const specs = preview && "specs" in preview ? preview.specs : undefined;
   const version = preview && "version" in preview ? preview.version : 0;
@@ -71,6 +74,7 @@ export default function CarStage({
   // Color del vehículo generado: preferencia guardada en este navegador por vehículo.
   const colorKey = preview?.id ? "taller-express:vehicle-color:" + preview.id : "";
   const [paint, setPaint] = useState(() => {
+    if (color && /^#[0-9a-f]{6}$/i.test(color)) return color;
     try {
       const saved = colorKey && localStorage.getItem(colorKey);
       return saved && /^#[0-9a-f]{6}$/i.test(saved) ? saved : DEFAULT_PAINT;
@@ -291,7 +295,7 @@ export default function CarStage({
       resize();
       let car;
       if (specs) {
-        car = buildVehicle(T, specs, version, latestPaint.current);
+        car = buildVehicle(T, specs, version ?? 0, latestPaint.current);
         const paintMaterial = car.userData.paint;
         repaint.current = (color) => {
           paintMaterial?.color.set(color);

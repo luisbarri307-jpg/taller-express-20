@@ -1,0 +1,247 @@
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { AlertTriangle, Camera, CheckCircle2, RotateCcw, ScanLine } from "lucide-react";
+import { shrinkPhoto } from "./photo-utils";
+import { vehiclePreview } from "./vehicle-preview.mjs";
+import "./vehicle-scan.css";
+
+const CarStage = lazy(() => import("./CarStage"));
+
+type Scan = {
+  is_vehicle: boolean;
+  make: string;
+  model: string;
+  body_type: string;
+  color_name: string;
+  color_hex: string;
+  confidence: number;
+  notes: string;
+};
+
+export const BODY_LABELS: Record<string, string> = {
+  sedan: "Sedán",
+  hatch: "Hatchback",
+  coupe: "Coupé",
+  suv: "SUV",
+  utility: "Utilitario",
+  pickup: "Pickup",
+};
+
+const CONFIDENT = 0.6;
+
+/**
+ * Registro con foto (AI Scan): analiza la foto con IA, sugiere marca y modelo y
+ * genera al momento el modelo 3D con la carrocería y el color detectados.
+ * Escribe la carrocería y el color en campos ocultos `scan_body` y `scan_color`
+ * que el formulario guarda junto al vehículo.
+ */
+export function VehicleScan() {
+  const root = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState("");
+  const [state, setState] = useState<"idle" | "analyzing" | "done" | "error">("idle");
+  const [error, setError] = useState("");
+  const [scan, setScan] = useState<Scan | null>(null);
+  const [accepted, setAccepted] = useState(false);
+
+  // El formulario se reinicia al guardar: el análisis también.
+  useEffect(() => {
+    const form = root.current?.closest("form");
+    const clear = () => {
+      // En campos ocultos reset() no borra el valor asignado: se limpian a mano.
+      for (const name of ["scan_body", "scan_color"]) {
+        const field = form?.elements.namedItem(name);
+        if (field instanceof HTMLInputElement) field.value = "";
+      }
+      setPhoto("");
+      setScan(null);
+      setAccepted(false);
+      setState("idle");
+      setError("");
+    };
+    form?.addEventListener("reset", clear);
+    return () => form?.removeEventListener("reset", clear);
+  }, []);
+
+  function fill(result: Scan, withNames: boolean) {
+    const fields = root.current?.closest("form")?.elements;
+    const set = (name: string, value: string) => {
+      const field = fields?.namedItem(name);
+      if (field instanceof HTMLInputElement) field.value = value;
+    };
+    if (withNames) {
+      if (result.make) set("make", result.make);
+      if (result.model) set("model", result.model);
+    }
+    set("scan_body", result.body_type);
+    set("scan_color", result.color_hex);
+    setAccepted(true);
+  }
+
+  async function analyze(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 15_000_000) {
+      setError("Elige una foto JPG, PNG o WebP de hasta 15 MB.");
+      setState("error");
+      return;
+    }
+    setError("");
+    setScan(null);
+    setAccepted(false);
+    setState("analyzing");
+    try {
+      const image = await shrinkPhoto(file, 1024, 0.82);
+      setPhoto(image);
+      const res = await fetch("/api/vehicle-scan", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageBase64: image }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || "No pudimos analizar la foto.");
+      const result = json.data as Scan;
+      setScan(result);
+      setState("done");
+      if (result.is_vehicle && result.confidence >= CONFIDENT) fill(result, true);
+    } catch (failure) {
+      setError(
+        (failure as Error).message +
+          " Puedes escribir marca y modelo a mano: el 3D se genera igual.",
+      );
+      setState("error");
+    } finally {
+      event.target.value = "";
+    }
+  }
+
+  const preview =
+    scan && accepted
+      ? vehiclePreview(
+          { make: scan.make || "Vehículo", model: scan.model || "escaneado" },
+          { body: scan.body_type },
+        )
+      : null;
+
+  return (
+    <div className="vehicle-scan wide" ref={root}>
+      <input type="hidden" name="scan_body" />
+      <input type="hidden" name="scan_color" />
+      <div className="scan-head">
+        <span className="scan-badge">
+          <ScanLine size={16} aria-hidden="true" /> Registro con foto
+        </span>
+        <h3>Sube una foto y generamos tu auto en 3D</h3>
+        <p className="muted">
+          La IA identifica marca, modelo, carrocería y color. Tú revisas los
+          datos antes de guardar. La foto solo se usa para este análisis y no
+          se guarda.
+        </p>
+      </div>
+
+      <div className="scan-body">
+        <label className={"scan-drop" + (photo ? " has-photo" : "")}>
+          {photo ? (
+            <img src={photo} alt="Foto de tu auto para el análisis" />
+          ) : (
+            <span className="scan-empty">
+              <Camera size={28} aria-hidden="true" />
+              <strong>Elegir o tomar foto</strong>
+              <small>Que se vea el auto completo, de frente o de lado.</small>
+            </span>
+          )}
+          <input
+            ref={input}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            capture="environment"
+            onChange={analyze}
+            disabled={state === "analyzing"}
+            aria-describedby="scan-status"
+          />
+        </label>
+
+        <div className="scan-result" id="scan-status" role="status" aria-live="polite">
+          {state === "idle" && (
+            <p className="muted">
+              Opcional. Si prefieres, escribe marca y modelo abajo.
+            </p>
+          )}
+          {state === "analyzing" && (
+            <p className="scan-working">
+              <span className="scan-spinner" aria-hidden="true" /> Analizando tu foto…
+            </p>
+          )}
+          {state === "error" && (
+            <p className="scan-warning">
+              <AlertTriangle size={16} aria-hidden="true" /> {error}
+            </p>
+          )}
+          {scan && !scan.is_vehicle && (
+            <p className="scan-warning">
+              <AlertTriangle size={16} aria-hidden="true" /> No parece una foto de un
+              auto completo. Prueba con otra donde se vea todo el vehículo.
+            </p>
+          )}
+          {scan && scan.is_vehicle && (
+            <>
+              <dl className="scan-facts">
+                <div>
+                  <dt>Vehículo</dt>
+                  <dd>{[scan.make, scan.model].filter(Boolean).join(" ") || "Sin identificar"}</dd>
+                </div>
+                <div>
+                  <dt>Carrocería</dt>
+                  <dd>{BODY_LABELS[scan.body_type] ?? scan.body_type}</dd>
+                </div>
+                <div>
+                  <dt>Color</dt>
+                  <dd>
+                    <span className="scan-swatch" style={{ background: scan.color_hex }} aria-hidden="true" />
+                    {scan.color_name || scan.color_hex}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Confianza</dt>
+                  <dd>{Math.round(scan.confidence * 100)} %</dd>
+                </div>
+              </dl>
+              {accepted ? (
+                <p className="scan-ok">
+                  <CheckCircle2 size={16} aria-hidden="true" /> Datos aplicados. Revísalos abajo antes de guardar.
+                </p>
+              ) : (
+                <div className="scan-confirm">
+                  <p className="scan-warning">
+                    <AlertTriangle size={16} aria-hidden="true" /> No estamos seguros
+                    {scan.notes ? ": " + scan.notes : "."}
+                  </p>
+                  <button type="button" className="outline btn-sm" onClick={() => fill(scan, false)}>
+                    Usar carrocería y color
+                  </button>
+                  <button type="button" className="text-button" onClick={() => input.current?.click()}>
+                    <RotateCcw size={14} aria-hidden="true" /> Probar otra foto
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      {preview && scan && (
+        <div className="scan-stage">
+          <div className="scan-viewport">
+            <Suspense fallback={<p className="muted">Preparando tu auto en 3D…</p>}>
+              <CarStage key={scan.body_type + scan.color_hex} preview={preview} color={scan.color_hex} />
+            </Suspense>
+          </div>
+          <p className="muted scan-caption">
+            Modelo 3D generado con la carrocería y el color de tu foto. Es una
+            representación, no un escaneo exacto.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

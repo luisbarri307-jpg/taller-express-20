@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ChangeEvent } from
 import { ArrowUpRight, Camera, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import type { answerWorkshop } from "./workshop-answers.mjs";
 import { invalidText } from "./validation.mjs";
+import { shrinkPhoto } from "./photo-utils";
 import "./workshop-assistant.css";
 
 type Point = { x: number; y: number };
@@ -28,17 +29,6 @@ function clampPosition(point: Point) {
       Math.min(point.y, window.innerHeight - buttonSize - margin),
     ),
   };
-}
-
-async function shrinkPhoto(file: File, maxSide = 1280) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvas.toDataURL("image/jpeg", 0.85);
 }
 
 function initialPosition() {

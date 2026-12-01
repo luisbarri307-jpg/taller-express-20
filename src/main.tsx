@@ -78,6 +78,8 @@ import "./public.css";
 import "./interior-depth.css";
 // Siempre al final: unifica tipografía, botones, campos y espaciado.
 import "./design-system.css";
+// Capa premium (portal, acceso y Centro de operación). El inicio la excluye.
+import "./premium.css";
 const CarStage = lazy(() => import("./CarStage"));
 const RealCarStage = lazy(() => import("./RealCarStage"));
 const PortalAssistant = lazy(() =>
@@ -2650,17 +2652,13 @@ function Portal({
                     <Wrench aria-hidden="true" /> Servicios asignados
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setTab("mensajes")}
-                >
-                  <MessageCircle aria-hidden="true" /> Mensajes
-                </button>
+                {profile.role === "cliente" && (
+                  <button type="button" onClick={() => setTab("mensajes")}>
+                    <MessageCircle aria-hidden="true" /> Escribir al taller
+                  </button>
+                )}
                 {profile.role === "administrador" ? (
-                  <>
-                    <button type="button" onClick={() => setTab("solicitudes")}><Wrench aria-hidden="true" /> Solicitudes</button>
-                    <a href="/operacion.html#asistente"><Sparkles aria-hidden="true" /> Asistente</a>
-                  </>
+                  <a href="/operacion.html#asistente"><Sparkles aria-hidden="true" /> Asistente</a>
                 ) : (
                   <button type="button" onClick={() => setAssistantOpen(true)}><Sparkles aria-hidden="true" /> Asistente</button>
                 )}
@@ -2827,16 +2825,16 @@ function Portal({
                               : "administrador"
                           }
                         />
-                        <span className="tiny-label">
-                          {new Date(request.created_at).toLocaleDateString(
-                            "es-MX",
-                          )}{" "}
-                          · {request.id.slice(0, 8).toUpperCase()}
-                        </span>
+                        <p className="service-meta">
+                          <time dateTime={request.created_at}>
+                            {new Date(request.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}
+                          </time>
+                          <span className="service-folio">Folio {request.id.slice(0, 8).toUpperCase()}</span>
+                        </p>
                         <h3>{request.service}</h3>
-                        <p>
+                        <p className="service-vehicle">
                           {vehicleTitle(vehicle)}
-                          {vehicle && " · " + vehicle.plate}
+                          {vehicle && <span className="te-plate-mini">{vehicle.plate}</span>}
                         </p>
                         {!staff && (
                           <p className="service-description">
@@ -2844,7 +2842,7 @@ function Portal({
                           </p>
                         )}
                         <div className="service-tags">
-                          <span className="status">
+                          <span className="status" data-status={request.status}>
                             {serviceStates[request.status]}
                           </span>
                           {!request.has_photo && photoStatus(request) && (
@@ -2886,7 +2884,7 @@ function Portal({
                         className="outline"
                         onClick={() => openDetail(request.id)}
                       >
-                        Ver detalle <ArrowUpRight size={16} />
+                        Ver detalle
                       </button>
                     </article>
                   );

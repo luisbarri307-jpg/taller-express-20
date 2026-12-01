@@ -145,3 +145,16 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
   - Las flechas decorativas del menú lateral, del botón de entrar y de «Ver todos los servicios».
   - Los accesos rápidos que repetían el menú (Mis servicios, Mi garaje, Visor 3D).
 - **Verificación:** portal con datos de prueba inyectados solo en el navegador de pruebas (no están en el código), en escritorio y móvil sin desbordes. 91/91 pruebas y compilación correctas.
+
+## 2026-11-30 · Capa premium: botones y apartados de cliente, trabajador y administrador
+- **Instaladas** `nextlevelbuilder/ui-ux-pro-max-skill@ui-ux-pro-max` (MIT) y `emilkowalski/skills@emil-design-eng` (ya presente). Su generador de sistemas propuso dorado claro y verde neón; se descartaron por no ser de la marca y se tomaron sus reglas UX: objetivos de 44 px, foco visible, estado «cargando» en botones, contraste 4.5:1 y estado con texto además de color.
+- **Nuevo `src/premium.css`**, importado al final en `src/main.tsx` y `src/demo.tsx` y limitado a `body:not(.is-home)`; el inicio no cambia (verificado: 0 elementos del inicio cambian de estilo con la capa activa).
+  - **Botones rediseñados** con una sola jerarquía en toda la app: principal naranja con brillo superior y sombra de color; secundario grafito con borde fino; terciario de texto subrayado; solo ícono de 44 px. Presión `scale(0.97)` en 120 ms, hover solo con ratón, foco naranja con anillo y `aria-busy="true"` muestra un indicador de carga.
+  - **Superficies** de portal y Centro de operación con borde fino, luz superior y sombra profunda.
+  - **Menú lateral** traslúcido con la sección activa en naranja y barra indicadora; elementos alineados a la izquierda.
+  - **Filas de servicio** (`src/main.tsx`): fecha y folio en una línea sin puntos medios, placa en miniatura y estado con color por etapa (recibida gris, diagnóstico ámbar, reparación naranja, listo verde).
+  - **Centro de operación** (`src/demo.tsx`): la función `stageTone` asigna el mismo código de color a las etapas de las órdenes; buscador con el contenedor como campo.
+  - Accesos rápidos con la misma forma que los botones (antes eran píldoras).
+- **Corregido durante la verificación:** el botón de menú móvil y el de cerrar menú aparecían en escritorio porque la capa forzaba `display`; ahora se excluyen.
+- **Pruebas:** 91/91 y compilación correctas. Verificado en el navegador: resumen y solicitudes de administrador, cliente, trabajador, Centro de operación (órdenes, cotizaciones) y móvil a 390 px, con datos de prueba inyectados solo en el navegador.
+- **Pendiente:** migración de Supabase para tipo de carrocería y color (requiere autorización); publicar cuando el propietario lo indique.

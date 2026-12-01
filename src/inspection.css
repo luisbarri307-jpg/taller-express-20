@@ -60,3 +60,12 @@
   outline: 2px solid #ff8a58;
   outline-offset: 2px;
 }
+/* En pantallas angostas los colores tapaban los botones de vista: van abajo, sobre la barra. */
+@media (max-width: 700px) {
+  .vehicle-paints {
+    top: auto;
+    right: 50%;
+    bottom: 62px;
+    transform: translateX(50%);
+  }
+}

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Boxes, Info, RotateCcw, Wrench } from "lucide-react";
-import type { RealModel } from "./real-models.mjs";
+import { explodeSpecFor, type RealModel } from "./real-models.mjs";
 import { maintenanceFor } from "./maintenance-catalog.mjs";
+import { easeInOut, explodeOffset, stagger } from "./service-explorer.mjs";
 import {
   contactShadow,
   initialPixelRatio,
@@ -197,34 +198,66 @@ export default function RealCarStage({
       };
       setPaint(latestPaint.current);
 
-      // Despiece: cada pieza separada se mueve en su dirección natural.
+      // Despiece: con plan por nodo (como el auto del inicio) se desarma todo el
+      // auto; si no, cada pieza separada por material se mueve en su dirección natural.
+      const plan = model.explode;
       const group = (part: string) => new Set(model.parts[part] ?? []);
       const wheels = new Set([...group("llantas"), ...group("rines")]);
       const lifted = new Set([...group("cristales"), ...group("limpiaparabrisas")]);
       // Los faros comparten material con la parrilla cromada: solo se mueven las calaveras.
       const lamps = group("calaveras");
+      const specFor = (mesh: InstanceType<typeof T.Object3D>) => {
+        for (let o: InstanceType<typeof T.Object3D> | null = mesh; o && o !== car; o = o.parent) {
+          const spec = explodeSpecFor(model, o.name);
+          if (spec) return spec;
+        }
+      };
       const moves = meshes.map(({ mesh, material }) => {
         const c = new T.Box3().setFromObject(mesh).getCenter(new T.Vector3());
         const offset = new T.Vector3();
-        if (wheels.has(material)) offset.x = Math.sign(c.x) * extent.x * 0.32;
+        const spec = specFor(mesh);
+        if (plan) {
+          if (spec) {
+            const off = explodeOffset(spec, c, 1);
+            offset.set(off.x, off.y, off.z);
+          }
+        } else if (wheels.has(material)) offset.x = Math.sign(c.x) * extent.x * 0.32;
         else if (lifted.has(material)) offset.y = extent.y * 0.28;
         else if (lamps.has(material)) offset.z = Math.sign(c.z) * extent.z * 0.08;
         const parent = mesh.parent!;
         const rest = mesh.position.clone();
         const worldOut = mesh.getWorldPosition(new T.Vector3()).add(offset);
         const out = parent.worldToLocal(worldOut);
-        return { mesh, rest, out, moving: offset.lengthSq() > 0 };
+        return { mesh, rest, out, delay: spec?.delay ?? 0, moving: offset.lengthSq() > 0 };
       }).filter((m) => m.moving);
       let progress = 0;
-      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const duration = plan ? 1300 : 900;
+      // En pantallas angostas (celular) el despiece necesita más distancia para caber.
+      let zoomOut = 1.3;
       const animate = (to: number) => {
         const from = progress;
         const start = performance.now();
         const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // Con el despiece completo la cámara se aleja para que todas las piezas quepan.
+        if (to > from) zoomOut = camera.aspect < 1.2 ? 1.5 : 1.3;
+        const view = camera.position.clone().sub(controls.target);
+        const fromDistance = view.length();
+        const toDistance = plan
+          ? T.MathUtils.clamp(
+              fromDistance * (to > from ? zoomOut : 1 / zoomOut),
+              controls.minDistance,
+              controls.maxDistance,
+            )
+          : fromDistance;
         tweens.add((now) => {
-          const t = reduce ? 1 : Math.min(1, (now - start) / 900);
-          progress = from + (to - from) * ease(t);
-          for (const m of moves) m.mesh.position.lerpVectors(m.rest, m.out, progress);
+          const t = reduce ? 1 : Math.min(1, (now - start) / (duration * Math.abs(to - from) || 1));
+          progress = from + (to - from) * t;
+          if (toDistance !== fromDistance)
+            camera.position
+              .copy(controls.target)
+              .add(view.clone().setLength(fromDistance + (toDistance - fromDistance) * easeInOut(t)));
+          for (const m of moves)
+            m.mesh.position.lerpVectors(m.rest, m.out, easeInOut(stagger(progress, m.delay)));
           return t >= 1;
         });
         kick(200);

@@ -30,8 +30,9 @@ body:not(.is-home) {
   --surface-border: var(--c-line);
 
   /* Tipografía */
-  --font-body: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk Variable", "Space Grotesk", var(--font-body);
+  /* Barlow: la familia de la marca (inicio). Condensada en títulos, como una ficha técnica. */
+  --font-body: Barlow, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", Barlow, sans-serif;
   --fs-xs: 0.75rem; /* 12 */
   --fs-sm: 0.875rem; /* 14 */
   --fs-md: 1rem; /* 16 */
@@ -539,4 +540,144 @@ body:not(.is-home) :is(.vehicle-grid > article, .real-maintenance > ul > li, .sc
   body:not(.is-home) :is(.primary, .outline, .glass-control, .express-pick):active {
     transform: none;
   }
+}
+
+
+/* ---- Portal y acceso con la skill frontend-design ----------------------- */
+body:not(.is-home) {
+  font-variant-numeric: tabular-nums;
+}
+body:not(.is-home) :is(h1, h2, h3, .portal-block h2, .detail-heading h2, .access-form h2, .portal-heading h1) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.02;
+}
+body:not(.is-home) .portal-heading h1 {
+  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);
+}
+/* Sin etiquetas en mayúsculas espaciadas: contexto en frase normal. */
+body:not(.is-home) :is(.eyebrow, .portal-crumbs, .access-role) {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--c-text-3);
+}
+body:not(.is-home) .portal-crumbs a {
+  color: var(--c-text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-underline-offset: 3px;
+}
+
+/* Placa: el elemento memorable. Hueso, marco, cifras condensadas. */
+.te-plate {
+  display: inline-grid;
+  justify-items: center;
+  width: max-content;
+  padding: 4px 18px 6px;
+  border-radius: 8px;
+  border: 2px solid #1b1d22;
+  outline: 1px solid rgba(242, 241, 236, 0.35);
+  background: linear-gradient(180deg, #f6f5f0, #e7e5dd);
+  color: #15171b;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.9), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+}
+.te-plate-band {
+  font: 700 9px / 1.2 var(--font-body, Barlow, sans-serif);
+  letter-spacing: 0.24em;
+  color: #6b6f78;
+}
+.te-plate-number {
+  font: 700 30px / 1 var(--font-display, "Barlow Condensed", sans-serif);
+  letter-spacing: 0.08em;
+}
+
+/* Resumen: una ficha, no un mosaico de tarjetas. */
+body:not(.is-home) .garage-hero[data-photo="false"] {
+  grid-template-columns: 1fr;
+}
+body:not(.is-home) .garage-identity {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--s-3);
+}
+body:not(.is-home) .garage-caption {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--c-text-3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+body:not(.is-home) #garage-vehicle {
+  margin: var(--s-1) 0 0;
+  font-size: clamp(2.5rem, 1.8rem + 2.4vw, 3.75rem);
+}
+body:not(.is-home) .garage-state {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+body:not(.is-home) .garage-state::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 22%, transparent);
+}
+body:not(.is-home) .garage-state[data-step="3"] {
+  color: var(--c-success);
+}
+body:not(.is-home) #garage-progress-title {
+  font-size: var(--fs-2xl);
+}
+body:not(.is-home) .garage-progress-heading .primary {
+  white-space: nowrap;
+}
+/* Acciones: una principal y el resto discretas. */
+body:not(.is-home) .garage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+body:not(.is-home) .garage-actions > :is(a, button) {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-line-strong);
+  background: transparent;
+  color: var(--c-text);
+  font: 600 var(--fs-sm) / 1 var(--font-body);
+}
+body:not(.is-home) .garage-actions > .garage-primary {
+  border-color: transparent;
+  background: var(--c-accent);
+  color: #fff;
+}
+body:not(.is-home) .workspace-sentence {
+  margin: var(--s-6) 0 0;
+  font-size: var(--fs-lg);
+  color: var(--c-text-2);
+}
+
+body:not(.is-home) .access-form .back-link {
+  display: inline-block;
+  margin-bottom: var(--s-4);
+}
+body:not(.is-home) .access-role {
+  display: block;
+  margin: 0 0 var(--s-2);
+}
+
+/* Jerarquía: el auto manda; las secciones del portal van un escalón abajo. */
+body:not(.is-home) :is(.portal-block h2, .detail-heading h2) {
+  font-size: var(--fs-3xl);
 }

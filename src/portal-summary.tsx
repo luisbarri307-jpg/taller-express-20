@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import {
-  ArrowUpRight,
   CarFront,
   CheckCircle2,
   Flag,
@@ -16,19 +15,23 @@ const steps = [
   { label: "Listo", icon: Flag },
 ];
 
-function VehiclePhoto({ photo }: { photo?: string }) {
+/** Solo la foto real que subió el cliente; nunca una imagen de otro auto. */
+function VehiclePhoto({ photo }: { photo: string }) {
   const [failed, setFailed] = useState(false);
-  const reference = !photo || failed;
+  if (failed) return null;
   return (
     <span className="garage-media">
-      <img
-        src={reference ? "/photos/deportivo-exterior.webp" : photo}
-        alt={reference ? "" : "Foto del vehículo para este servicio"}
-        onError={reference ? undefined : () => setFailed(true)}
-      />
-      {reference && (
-        <small className="garage-reference">Imagen de referencia</small>
-      )}
+      <img src={photo} alt="Foto del vehículo para este servicio" onError={() => setFailed(true)} />
+    </span>
+  );
+}
+
+/** Placa con aspecto de matrícula: el elemento distintivo del portal. */
+function Plate({ value }: { value: string }) {
+  return (
+    <span className="te-plate" aria-label={"Placa " + value}>
+      <span className="te-plate-band" aria-hidden="true">MÉXICO</span>
+      <span className="te-plate-number">{value}</span>
     </span>
   );
 }
@@ -54,20 +57,16 @@ export function PortalSummary({
 }) {
   return (
     <div className="garage-summary">
-      <section className="garage-hero" aria-labelledby="garage-vehicle">
-        <VehiclePhoto key={photo} photo={photo} />
+      <section className="garage-hero" data-photo={!!photo} aria-labelledby="garage-vehicle">
+        {photo && <VehiclePhoto key={photo} photo={photo} />}
         <div className="garage-identity">
           <p className="garage-caption">{caption}</p>
+          {plate && <Plate value={plate} />}
           <h2 id="garage-vehicle">{vehicle || emptyVehicle}</h2>
-          {plate && <p className="garage-plate">{plate}</p>}
-          {service && <p className="garage-state">{service.state}</p>}
+          {service && <p className="garage-state" data-step={service.step}>{service.state}</p>}
           {onVehicle && (
-            <button
-              type="button"
-              className="outline glass-control"
-              onClick={onVehicle}
-            >
-              Ver vehículo en 3D <ArrowUpRight size={16} />
+            <button type="button" className="outline btn-sm" onClick={onVehicle}>
+              Ver en 3D
             </button>
           )}
         </div>
@@ -84,12 +83,8 @@ export function PortalSummary({
             </p>
           </div>
           {service && (
-            <button
-              type="button"
-              className="text-button"
-              onClick={service.open}
-            >
-              Ver ficha <ArrowUpRight size={15} />
+            <button type="button" className="primary btn-sm" onClick={service.open}>
+              Ver ficha del servicio
             </button>
           )}
         </div>

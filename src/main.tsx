@@ -76,8 +76,6 @@ import "@fontsource/barlow/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "./public.css";
 import "./interior-depth.css";
-import "@fontsource-variable/inter/index.css";
-import "@fontsource-variable/space-grotesk/index.css";
 // Siempre al final: unifica tipografía, botones, campos y espaciado.
 import "./design-system.css";
 const CarStage = lazy(() => import("./CarStage"));
@@ -598,7 +596,6 @@ function Access({
     <main className="access-page" id="contenido" tabIndex={-1} data-role={role}>
       <div className="access-art">
         <div>
-          <p className="eyebrow">TALLER EXPRESS</p>
           <h1>{roleIntro[role].title}</h1>
         </div>
       </div>
@@ -606,7 +603,7 @@ function Access({
         <a href={new URLSearchParams(location.search).has("servicio") ? "#accesos" : "/#accesos"} className="back-link">
           ← Cambiar de perfil
         </a>
-        <p className="eyebrow">ACCESO · {names[role]}</p>
+        <p className="eyebrow access-role">Acceso para {names[role].toLowerCase()}</p>
         <h2>{register ? "Crea tu cuenta." : "Qué bueno verte."}</h2>
         <p>
           {register
@@ -681,7 +678,6 @@ function Access({
               : register
                 ? "Crear cuenta de cliente"
                 : "Entrar a mi espacio"}
-            <ArrowRight size={20} />
           </button>
         </form>
         <button
@@ -2531,7 +2527,6 @@ function Portal({
               <span className="portal-nav-label">
                 <Icon size={17} aria-hidden="true" /> {label}
               </span>
-              <ArrowUpRight size={16} />
             </button>
           ))}
           <button onClick={onLogout}>
@@ -2543,16 +2538,12 @@ function Portal({
       <section className="portal-content">
         <div className="portal-heading" data-summary={tab === "resumen"}>
           <div>
-            <p className="eyebrow">
-              {tab === "resumen" ? (
-                "MI TALLER / " + names[profile.role]
-              ) : (
-                <>
-                  <a href="#mi-taller/resumen">Mi taller</a> /{" "}
-                  {selectedService ? currentSection : names[profile.role]}
-                </>
-              )}
-            </p>
+            {tab !== "resumen" && (
+              <p className="eyebrow portal-crumbs">
+                <a href="#mi-taller/resumen">Mi taller</a> /{" "}
+                {selectedService ? currentSection : names[profile.role]}
+              </p>
+            )}
             <h1>
               {tab === "resumen"
                 ? {
@@ -2665,12 +2656,6 @@ function Portal({
                 >
                   <MessageCircle aria-hidden="true" /> Mensajes
                 </button>
-                {profile.role === "cliente" && (
-                  <>
-                    <button type="button" onClick={() => setTab("solicitudes")}><Wrench aria-hidden="true" /> Mis servicios</button>
-                    <button type="button" onClick={() => setTab("vehiculos")}><CarFront aria-hidden="true" /> Mi garaje</button>
-                  </>
-                )}
                 {profile.role === "administrador" ? (
                   <>
                     <button type="button" onClick={() => setTab("solicitudes")}><Wrench aria-hidden="true" /> Solicitudes</button>
@@ -2679,31 +2664,27 @@ function Portal({
                 ) : (
                   <button type="button" onClick={() => setAssistantOpen(true)}><Sparkles aria-hidden="true" /> Asistente</button>
                 )}
-                {profile.role !== "administrador" && (
-                  <button type="button" onClick={() => setTab("visor")}><CarFront aria-hidden="true" /> Visor 3D</button>
-                )}
                 </>}
               />
             )}
             {tab === "resumen" && (
-              <div className="stats workspace-metrics" aria-label="Indicadores de tu espacio">
-                <article>
-                  <span>{profile.role === "cliente" ? "Mis vehículos" : "Vehículos visibles"}</span>
-                  <strong>{data.vehicles.length}</strong>
-                </article>
-                <article>
-                  <span>Servicios en proceso</span>
-                  <strong>
-                    {data.requests.filter((r) => r.status !== "listo").length}
-                  </strong>
-                </article>
-                <article>
-                  <span>Servicios listos</span>
-                  <strong>
-                    {data.requests.filter((r) => r.status === "listo").length}
-                  </strong>
-                </article>
-              </div>
+              <p className="workspace-sentence">
+                {(() => {
+                  const vehicles = data.vehicles.length;
+                  const open = data.requests.filter((r) => r.status !== "listo").length;
+                  const done = data.requests.filter((r) => r.status === "listo").length;
+                  const plural = (n: number, one: string, many: string) => n + " " + (n === 1 ? one : many);
+                  return (
+                    (profile.role === "cliente" ? "Tienes " : "Hay ") +
+                    plural(vehicles, "vehículo", "vehículos") +
+                    ", " +
+                    plural(open, "servicio en proceso", "servicios en proceso") +
+                    " y " +
+                    plural(done, "listo para entregar", "listos para entregar") +
+                    "."
+                  );
+                })()}
+              </p>
             )}
             {tab === "vehiculos" && (
               <section className="portal-block">
@@ -2780,7 +2761,7 @@ function Portal({
                       className="text-button"
                       onClick={() => setTab("solicitudes")}
                     >
-                      Ver todos los servicios <ArrowUpRight size={16} />
+                      Ver todos los servicios
                     </button>
                   )}
                   {tab === "solicitudes" &&

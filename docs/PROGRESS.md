@@ -128,3 +128,20 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
   - Toque inmediato (`touch-action: manipulation`), sin resaltado gris al tocar, sin seleccionar el texto de los controles y campos de 16 px en pantallas táctiles para que iOS no haga zoom.
   - Entrada escalonada (280 ms, retrasos de 40/75/105/125 ms) de tarjetas del garaje, lista de mantenimiento y datos del registro con foto. Con movimiento reducido queda solo un fundido.
 - **Pruebas:** 91/91 y compilación correctas. Verificado en el navegador que el inicio no cambia y que acceso y portal usan las nuevas transiciones. La sensación táctil requiere un teléfono real para confirmarse, como indica la skill.
+
+## 2026-11-30 · Skill frontend-design aplicada a portal y acceso
+- **Instalada** `anthropics/skills@frontend-design` (oficial).
+- **Ya estaba instalado** el plugin `design@knowledge-work-plugins`; es el que se usó para crítica, sistema de diseño, investigación y textos.
+- **No instalada** `sigmastudioz/agent-skills@visualizer`: repositorio de 1 estrella con scripts de Python que la skill ejecutaría con permisos completos, y su propósito (videos y escenas 3D cinematográficas) no aplica.
+- **Alcance elegido por el propietario:** portal y acceso; el inicio no cambia.
+- **Plan de la skill**, revisado contra sus «defaults» genéricos:
+  - Tipografía Barlow Condensed y Barlow, la familia de la marca, con números tabulares. Sustituyen a Space Grotesk e Inter, que se desinstalaron.
+  - La placa del auto como elemento memorable: chip color hueso tipo matrícula.
+  - Una acción principal según el momento, más acciones discretas.
+  - Conteos en una frase en vez de números grandes con etiqueta.
+- **Se quitó:**
+  - La foto de un Nissan 350Z que el resumen mostraba como «Imagen de referencia» para cualquier auto; ahora solo aparece la foto real del cliente.
+  - Las etiquetas en mayúsculas («MI TALLER / CLIENTE», «TALLER EXPRESS», «ACCESO · Cliente»).
+  - Las flechas decorativas del menú lateral, del botón de entrar y de «Ver todos los servicios».
+  - Los accesos rápidos que repetían el menú (Mis servicios, Mi garaje, Visor 3D).
+- **Verificación:** portal con datos de prueba inyectados solo en el navegador de pruebas (no están en el código), en escritorio y móvil sin desbordes. 91/91 pruebas y compilación correctas.

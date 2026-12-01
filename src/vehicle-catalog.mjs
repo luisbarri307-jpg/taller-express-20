@@ -1,20 +1,13 @@
+import { REAL_MODELS } from "./real-models.mjs";
+
+// Directorio: solo autos con modelo 3D propio y licencia registrada (créditos en
+// public/models/real/CREDITOS.md y public/models/CHALLENGER-LICENSE.md).
 export const vehicleCatalog = [
-  ["Audi", ["A3", "A4", "Q3"]],
-  ["BMW", ["Serie 3", "X1", "X3"]],
-  ["Chevrolet", ["Aveo", "Onix", "S10 Max", "Spark", "Tracker", "Trax"]],
-  ["Dodge", ["Attitude", "Challenger R/T", "Journey"]],
-  ["Ford", ["Escape", "F-150", "Fiesta", "Focus", "Mustang", "Ranger"]],
-  ["Honda", ["City", "Civic", "CR-V", "HR-V"]],
-  ["Hyundai", ["Creta", "Grand i10", "Tucson"]],
-  ["Kia", ["Forte", "K3", "Rio", "Seltos", "Sportage"]],
-  ["Mazda", ["Mazda2", "Mazda3", "CX-30", "CX-5"]],
-  ["Nissan", ["March", "NP300", "Sentra", "Tsuru", "Versa", "X-Trail"]],
-  ["Renault", ["Duster", "Kwid"]],
-  ["SEAT", ["Arona", "Ibiza", "León"]],
-  ["Suzuki", ["Jimny", "Swift", "Vitara"]],
-  ["Toyota", ["Avanza", "Corolla", "Hilux", "RAV4", "Yaris"]],
-  ["Volkswagen", ["Golf", "Jetta", "Polo", "Saveiro", "Taos", "Vento"]],
-].flatMap(([make, models]) => models.map((model) => ({ make, model })));
+  { make: "Dodge", model: "Challenger R/T" },
+  ...REAL_MODELS.map((entry) => ({ make: entry.brand, model: entry.name })),
+].sort((a, b) =>
+  (a.make + " " + a.model).localeCompare(b.make + " " + b.model, "es"),
+);
 
 const normalize = (value) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();

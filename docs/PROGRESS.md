@@ -184,3 +184,14 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
   - Verificado a 375 px tocando ambos enlaces: abren su pantalla de acceso.
 - **Pruebas:** 92/92 (1 nueva: validación de carrocería y color) y compilación correctas.
 - **Siguiente:** aplicar `supabase/vehicle-look.sql` en el proyecto de Taller Express (editor SQL de Supabase o conectando esa cuenta).
+
+## 2026-12-01 · Directorio solo con autos que tienen modelo 3D con licencia
+- **Pedido del propietario:** quitar del directorio los autos sin modelo 3D, integrar los modelos que descargó y buscar más; que la IA identifique más autos.
+- **Directorio (`src/vehicle-catalog.mjs`):** ahora sale de `REAL_MODELS` más el Dodge Challenger R/T: 30 autos, todos con modelo 3D. Los 62 autos anteriores sin archivo 3D ya no aparecen; sus proporciones pasan a `src/vehicle-preview.mjs` (`references`) y siguen sirviendo para el auto aproximado cuando el cliente escribe otro modelo.
+- **29 modelos reales (`src/real-models.mjs`, `public/models/real/`):** 12 del propietario (Ddiaz Design, 007 y Belmihoub; el Versa ya existía) y 16 nuevos con licencia comercial (CC BY / CC BY-SA) de copias públicas en GitHub. Todos pesan menos de 2 MB (Meshopt, WebP y simplificación). Pintura y orientación verificadas con capturas de cada modelo. Créditos en `public/models/real/CREDITOS.md`.
+  - **Licencias:** 10 son CC BY-NC-SA (no comerciales). El propietario decidió usarlas; quedan marcadas con `commercial: false` y la prueba revisa que la licencia declarada sea la del archivo.
+  - `realModelFor` elige el alias más largo (Jetta frente a Jetta Sportline) y acepta «VW».
+- **AI Scan (`lib/vehicle-scan.mjs`):** el aviso a Gemini lista los autos con modelo 3D y la respuesta se ajusta al nombre exacto del directorio (`catalog_id`), así un «VW Jetta Sportline 2025» abre su modelo 3D. Los nombres de modelo de Gemini configurados existen (verificado con la lista de modelos de la clave, sin llamadas de generación).
+- **Pruebas:** 94/94 (2 nuevas de AI Scan; catálogo y licencias actualizados) y compilación correctas. Componente `RealCarStage` verificado en navegador con Corolla, Civic Type R, Jetta Sportline, Hilux, Lancer Evo III y Model 3.
+- **Sin verificar:** el portal con sesión real (requiere cuenta de Supabase) y una llamada real de AI Scan (de pago; no autorizada).
+- **Siguiente:** publicar cuando el propietario lo autorice.

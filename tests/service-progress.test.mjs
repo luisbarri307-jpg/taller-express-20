@@ -7,19 +7,27 @@ import {
   vehicleCatalog,
 } from "../src/vehicle-catalog.mjs";
 import { validateServiceProgress } from "../src/validation.mjs";
+import { realModelFor } from "../src/real-models.mjs";
 
-test("el catálogo tiene al menos 30 modelos únicos y busca sin acentos", () => {
+test("el directorio solo tiene autos con modelo 3D y busca sin acentos", () => {
   const titles = new Set(
     vehicleCatalog.map(({ make, model }) => make + " " + model),
   );
   assert.equal(titles.size, vehicleCatalog.length);
   assert.ok(titles.size >= 30);
-  assert.deepEqual(searchVehicles("leon seat"), [
-    { make: "SEAT", model: "León" },
-  ]);
+  for (const car of vehicleCatalog)
+    assert.ok(
+      hasSpecificModel(car) || realModelFor(car),
+      car.make + " " + car.model + " no tiene modelo 3D",
+    );
   assert.deepEqual(searchVehicles("nissan versa"), [
     { make: "Nissan", model: "Versa" },
   ]);
+  assert.deepEqual(
+    searchVehicles("jetta").map((car) => car.model),
+    ["Jetta", "Jetta Sportline"],
+  );
+  assert.deepEqual(searchVehicles("seat leon"), [], "sin modelo 3D no aparece");
   assert.deepEqual(searchVehicles("desconocido"), []);
 });
 
@@ -69,6 +77,10 @@ test("todos los autos del catálogo tienen una vista 3D y los perfiles no se com
     vehicleCatalog.length,
   );
   assert.equal(previews.filter((entry) => entry.kind === "exact").length, 1);
+  assert.equal(
+    previews.filter((entry) => entry.kind === "real").length,
+    vehicleCatalog.length - 1,
+  );
   for (const { specs } of previews.filter(
     (entry) => entry.kind === "reference",
   )) {

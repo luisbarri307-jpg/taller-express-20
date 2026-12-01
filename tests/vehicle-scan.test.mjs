@@ -59,3 +59,18 @@ test("el aviso a la IA lista los autos con modelo 3D", async () => {
   for (const name of ["Toyota Corolla", "Honda Civic Type R", "Volkswagen Jetta Sportline", "Dodge Challenger R/T"]) assert.ok(prompt.includes(name), name);
   assert.equal(result.catalog_id, "toyota-corolla");
 });
+
+test("un pico de demanda o una respuesta cortada se reintenta antes de rendirse", async () => {
+  const used = [];
+  const answers = [
+    () => { throw new Error('{"error":{"code":503,"status":"UNAVAILABLE"}}'); },
+    () => ({ text: '{"is_vehicle": true, "make": "Nis' }),
+    () => ({ text: JSON.stringify({ is_vehicle: true, make: "Nissan", model: "Versa", body_type: "hatch", confidence: 0.95 }) }),
+  ];
+  const ai = { models: { generateContent: async ({ model }) => { used.push(model); return answers[used.length - 1](); } } };
+  const result = await scanVehicle(ai, { mimeType: "image/png", data: "AAAA" }, ["rapido", "respaldo"], 0);
+  assert.deepEqual(used, ["rapido", "rapido", "respaldo"], "dos intentos por modelo");
+  assert.equal(result.catalog_id, "nissan-versa");
+  const never = { models: { generateContent: async () => { throw new Error("caído"); } } };
+  await assert.rejects(scanVehicle(never, { mimeType: "image/png", data: "AAAA" }, ["a"], 0), /caído/);
+});

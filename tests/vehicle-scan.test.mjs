@@ -30,7 +30,11 @@ test("la carrocería detectada por IA define el modelo 3D aunque el catálogo di
   const car = { make: "Marca", model: "Desconocido", plate: "ABC123" };
   assert.equal(vehiclePreview(car).specs[3], "sedan");
   assert.equal(vehiclePreview(car, { body: "pickup" }).specs[3], "pickup");
-  const versa = { make: "Nissan", model: "Versa", plate: "XYZ987" };
-  assert.equal(vehiclePreview(versa, { body: "suv" }).specs[3], "suv");
+  const corolla = { make: "Toyota", model: "Corolla", plate: "XYZ987" };
+  assert.equal(vehiclePreview(corolla, { body: "suv" }).specs[3], "suv");
+  // Con modelo real, el real tiene prioridad y conserva proporciones de respaldo.
+  const versa = vehiclePreview({ make: "Nissan", model: "Versa", plate: "XYZ987" }, { body: "suv" });
+  assert.equal(versa.kind, "real");
+  assert.ok(versa.specs);
   assert.notEqual(vehicleKey(car), vehicleKey({ ...car, plate: "OTRA1" }), "cada vehículo tiene su propia clave");
 });

@@ -1,0 +1,172 @@
+/* Visor de modelos reales con mantenimiento por pieza. */
+.real-car {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--s-4, 16px);
+}
+.real-stage {
+  position: relative;
+  min-height: 420px;
+  border-radius: var(--r-lg, 20px);
+  overflow: hidden;
+  border: 1px solid var(--c-line, rgba(240, 242, 245, 0.09));
+  background: radial-gradient(ellipse 70% 60% at 50% 65%, rgba(255, 107, 26, 0.1), transparent 70%),
+    radial-gradient(ellipse at 50% 0%, #22252c 0%, #0f1115 70%);
+  isolation: isolate;
+}
+.real-canvas {
+  position: absolute;
+  inset: 0;
+}
+.real-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.real-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s-6, 24px);
+  text-align: center;
+  color: var(--c-text-2, #b4b9c2);
+  z-index: 2;
+}
+.real-toolbar {
+  position: absolute;
+  left: var(--s-3, 12px);
+  right: var(--s-3, 12px);
+  top: var(--s-3, 12px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2, 8px);
+  z-index: 3;
+}
+.real-toolbar .outline[aria-pressed="true"] {
+  border-color: var(--c-accent, #ff6b1a);
+  background: var(--c-accent-soft, rgba(255, 107, 26, 0.12));
+}
+.real-paints {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 8px;
+  border-radius: var(--r-pill, 999px);
+  background: rgba(14, 14, 17, 0.78);
+  border: 1px solid var(--c-line-strong, rgba(240, 242, 245, 0.18));
+}
+.real-paints button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+.real-paints button[aria-checked="true"] {
+  border-color: #fff;
+  transform: scale(1.12);
+}
+.real-credit {
+  position: absolute;
+  left: var(--s-4, 16px);
+  right: var(--s-4, 16px);
+  bottom: var(--s-3, 12px);
+  font-size: var(--fs-xs, 12px);
+  color: var(--c-text-3, #868c96);
+  z-index: 3;
+}
+.real-credit a {
+  color: var(--c-text-2, #b4b9c2);
+  text-decoration: underline;
+}
+.real-maintenance {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2, 8px);
+  padding: var(--s-5, 20px);
+  border-radius: var(--r-lg, 20px);
+  border: 1px solid var(--c-line, rgba(240, 242, 245, 0.09));
+  background: var(--c-surface, #171a20);
+}
+.real-maintenance h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2, 8px);
+  margin: 0;
+  font-size: var(--fs-lg, 18px);
+}
+.real-maintenance h4 svg {
+  color: var(--c-accent, #ff6b1a);
+}
+.real-maintenance > p {
+  margin: 0 0 var(--s-2, 8px);
+  font-size: var(--fs-sm, 14px);
+}
+.real-maintenance > ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.real-maintenance > ul > li > button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--s-4, 16px);
+  border-radius: var(--r-md, 12px);
+  border: 1px solid var(--c-line, rgba(240, 242, 245, 0.09));
+  background: var(--c-bg-raised, #121419);
+  color: var(--c-text, #f0f2f5);
+  font: 600 var(--fs-sm, 14px) / 1.2 var(--font-body, sans-serif);
+  text-align: left;
+  cursor: pointer;
+}
+.real-maintenance > ul > li > button[aria-expanded="true"] {
+  border-color: var(--c-accent, #ff6b1a);
+  background: var(--c-accent-soft, rgba(255, 107, 26, 0.12));
+}
+.real-tasks {
+  padding: var(--s-3, 12px) var(--s-2, 8px) var(--s-1, 4px);
+}
+.real-tasks ul {
+  display: grid;
+  gap: var(--s-3, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.real-tasks li {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm, 14px);
+}
+.real-tasks li span {
+  color: var(--c-text-2, #b4b9c2);
+}
+.real-note {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0 0 var(--s-2, 8px);
+  font-size: var(--fs-xs, 12px);
+  color: #ffc48a;
+}
+.real-disclaimer {
+  margin: var(--s-2, 8px) 0 0;
+  font-size: var(--fs-xs, 12px);
+  line-height: 1.5;
+  color: var(--c-text-3, #868c96);
+}
+@media (max-width: 900px) {
+  .real-car {
+    grid-template-columns: 1fr;
+  }
+  .real-stage {
+    min-height: 340px;
+  }
+}

@@ -1,4 +1,5 @@
 import { hasSpecificModel, vehicleCatalog } from "./vehicle-catalog.mjs";
+import { realModelFor } from "./real-models.mjs";
 
 // Length, width, height and body proportions, in catalog order.
 /** @type {[number, number, number, string][]} */
@@ -95,12 +96,19 @@ const BODY_SPECS = {
 
 /**
  * @param {{make:string, model:string, plate?:string} | null | undefined} vehicle
- * @param {{body?: string}} [look] carrocería detectada por AI Scan (tiene prioridad)
+ * @param {{body?: string, noReal?: boolean}} [look] carrocería detectada por AI Scan (tiene prioridad); noReal evita el modelo real
  */
 export function vehiclePreview(vehicle, look) {
   if (!vehicle) return null;
   const id = vehicleKey(vehicle);
   if (hasSpecificModel(vehicle)) return { id, kind: "exact" };
+  // Modelo real con licencia para esta marca y modelo: tiene prioridad sobre los generados.
+  const real = look?.noReal ? undefined : realModelFor(vehicle);
+  if (real) {
+    // Proporciones de respaldo (zonas de servicio y vistas sin el modelo real).
+    const base = previews.get(key(vehicle.make + vehicle.model));
+    return { id, kind: "real", model: real, specs: base?.specs ?? BODY_SPECS[real.body], version: base?.version ?? 0 };
+  }
   const scanned = look?.body && BODY_SPECS[look.body];
   if (scanned) {
     const base = previews.get(key(vehicle.make + vehicle.model));

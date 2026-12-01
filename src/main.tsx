@@ -81,6 +81,7 @@ import "@fontsource-variable/space-grotesk/index.css";
 // Siempre al final: unifica tipografía, botones, campos y espaciado.
 import "./design-system.css";
 const CarStage = lazy(() => import("./CarStage"));
+const RealCarStage = lazy(() => import("./RealCarStage"));
 const PortalAssistant = lazy(() =>
   import("./workshop-assistant").then(({ WorkshopAssistant }) => ({
     default: WorkshopAssistant,
@@ -824,9 +825,13 @@ function VehicleViewer({
   const preview = useMemo(
     () =>
       vehicle
-        ? vehiclePreview(vehicle, { body: readVehicleBody(vehicleKey(vehicle)) })
+        ? vehiclePreview(vehicle, {
+            body: readVehicleBody(vehicleKey(vehicle)),
+            // Las zonas de servicio solo existen en los modelos generados.
+            noReal: zone !== "general",
+          })
         : null,
-    [vehicle],
+    [vehicle, zone],
   );
   const specific = preview?.kind === "exact";
   return (
@@ -839,7 +844,9 @@ function VehicleViewer({
       <p className="muted">
         {specific
           ? "Modelo 3D del Dodge Challenger R/T."
-          : preview?.kind === "scanned"
+          : preview?.kind === "real"
+            ? "Modelo 3D real de tu auto. Elige su color, desármalo y revisa el mantenimiento de cada pieza."
+            : preview?.kind === "scanned"
             ? "Modelo 3D generado con la carrocería y el color de tu foto. Puedes cambiar el color arriba a la derecha."
             : preview?.kind === "reference"
             ? "Modelo 3D generado con las proporciones de este modelo. Elige su color arriba a la derecha."
@@ -862,6 +869,11 @@ function VehicleViewer({
           </>
         )}
       </p>
+      {preview?.kind === "real" && preview.model && vehicle ? (
+        <Suspense fallback={<LoadingSkeleton label="Cargando el modelo de tu auto" />}>
+          <RealCarStage model={preview.model} vehicleKey={vehicleKey(vehicle)} />
+        </Suspense>
+      ) : (
       <div className="service-stage">
         <Suspense fallback={<LoadingSkeleton label="Cargando el visor 3D" />}>
           <CarStage
@@ -872,6 +884,7 @@ function VehicleViewer({
           />
         </Suspense>
       </div>
+      )}
     </div>
   );
 }

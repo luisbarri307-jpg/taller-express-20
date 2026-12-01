@@ -5,6 +5,7 @@ import { vehiclePreview } from "./vehicle-preview.mjs";
 import "./vehicle-scan.css";
 
 const CarStage = lazy(() => import("./CarStage"));
+const RealCarStage = lazy(() => import("./RealCarStage"));
 
 type Scan = {
   is_vehicle: boolean;
@@ -233,7 +234,11 @@ export function VehicleScan() {
         <div className="scan-stage">
           <div className="scan-viewport">
             <Suspense fallback={<p className="muted">Preparando tu auto en 3D…</p>}>
-              <CarStage key={scan.body_type + scan.color_hex} preview={preview} color={scan.color_hex} />
+              {preview.kind === "real" && preview.model ? (
+                <RealCarStage model={preview.model} vehicleKey={"scan-preview"} color={scan.color_hex} />
+              ) : (
+                <CarStage key={scan.body_type + scan.color_hex} preview={preview} color={scan.color_hex} />
+              )}
             </Suspense>
           </div>
           <p className="muted scan-caption">

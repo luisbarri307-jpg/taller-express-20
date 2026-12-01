@@ -48,7 +48,10 @@ export function autoExplode(T: typeof THREE, car: THREE.Object3D, meshes: THREE.
     const vertex = (i: number) => (index ? index.getX(i) : i);
 
     // Islas: unión de vértices por triángulo y por posición (las costuras de UV
-    // duplican vértices en el mismo punto).
+    // duplican vértices en el mismo punto). También debe coincidir la normal:
+    // los archivos comprimidos redondean posiciones y dos paneles que solo se
+    // tocan quedarían unidos en una sola pieza.
+    const normal = geometry.getAttribute("normal");
     const parent = new Int32Array(count);
     for (let i = 0; i < count; i++) parent[i] = i;
     const find = (i: number) => {
@@ -72,7 +75,16 @@ export function autoExplode(T: typeof THREE, car: THREE.Object3D, meshes: THREE.
         welded.set(key, [i]);
         continue;
       }
-      const same = bucket.find((j) => q[j * 3] === x && q[j * 3 + 1] === y && q[j * 3 + 2] === z);
+      const same = bucket.find(
+        (j) =>
+          q[j * 3] === x &&
+          q[j * 3 + 1] === y &&
+          q[j * 3 + 2] === z &&
+          (!normal ||
+            normal.getX(i) * normal.getX(j) + normal.getY(i) * normal.getY(j) + normal.getZ(i) * normal.getZ(j) >
+              0.999 * Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i)) *
+                Math.hypot(normal.getX(j), normal.getY(j), normal.getZ(j))),
+      );
       if (same === undefined) bucket.push(i);
       else join(i, same);
     }

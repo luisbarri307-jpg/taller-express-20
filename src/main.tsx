@@ -80,6 +80,8 @@ import "./interior-depth.css";
 import "./design-system.css";
 // Capa premium (portal, acceso y Centro de operación). El inicio la excluye.
 import "./premium.css";
+// Distribución en celular: va después de todas las capas.
+import "./mobile.css";
 const CarStage = lazy(() => import("./CarStage"));
 const RealCarStage = lazy(() => import("./RealCarStage"));
 const PortalAssistant = lazy(() =>

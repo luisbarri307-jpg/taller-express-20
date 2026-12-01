@@ -244,7 +244,7 @@ export default function RealCarStage({
         const start = performance.now();
         const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
         // Con el despiece completo la cámara se aleja para que todas las piezas quepan.
-        if (to > from) zoomOut = camera.aspect < 1.2 ? 1.5 : 1.3;
+        if (to > from) zoomOut = camera.aspect < 0.9 ? 1.5 : 1.3;
         const view = camera.position.clone().sub(controls.target);
         const fromDistance = view.length();
         const toDistance = T.MathUtils.clamp(

@@ -158,3 +158,15 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
 - **Corregido durante la verificación:** el botón de menú móvil y el de cerrar menú aparecían en escritorio porque la capa forzaba `display`; ahora se excluyen.
 - **Pruebas:** 91/91 y compilación correctas. Verificado en el navegador: resumen y solicitudes de administrador, cliente, trabajador, Centro de operación (órdenes, cotizaciones) y móvil a 390 px, con datos de prueba inyectados solo en el navegador.
 - **Pendiente:** migración de Supabase para tipo de carrocería y color (requiere autorización); publicar cuando el propietario lo indique.
+
+## 2026-11-30 · Revisión: subida de fotos y restricción de solo autos
+- **Pedido del propietario:** conservar la subida de imágenes, la restricción de solo autos y las funciones pedidas antes.
+- **Auditoría contra el código previo a estas sesiones (`e6edbca`) y contra `main`:** no se quitó ninguna función de subida ni validación. Siguen activos:
+  - Foto del auto en la solicitud de servicio.
+  - Foto adjunta en el chat del servicio.
+  - Foto de perfil.
+  - Registro con foto (AI Scan).
+  - En el servidor, el detector `lib/vehicle-photo.mjs` (COCO-SSD) aprueba solo fotos con un auto como sujeto principal, en solicitudes y chat.
+- **Prueba real del detector** con imágenes del proyecto convertidas a JPEG: dos fotos de autos y una de un Porsche en taller fueron aprobadas; un primer plano de motor con un mecánico fue rechazado con «Solo se permiten imágenes donde se vea claramente un auto.» (422).
+- **Ajuste en `src/vehicle-scan.tsx`:** si la IA indica que la foto no es un auto, ahora se descarta la imagen y no se llena ningún dato. Antes solo mostraba el aviso y dejaba la foto en pantalla. Verificado en el navegador con respuesta simulada: aviso visible, sin foto y sin carrocería.
+- **Pruebas:** 91/91 y compilación correctas.

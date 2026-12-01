@@ -64,6 +64,18 @@ export function validateVehicle(x) {
   const name = vehicleName(x);
   return { ...name, plate: validatePlate(x.plate) };
 }
+// Carrocería y color detectados por AI Scan. Opcionales: un valor fuera de la
+// lista se descarta en lugar de bloquear el registro del vehículo.
+export const VEHICLE_BODIES = ["sedan", "hatch", "coupe", "suv", "utility", "pickup"];
+export function vehicleLook(x) {
+  if (!x || typeof x !== "object") return {};
+  const body = x.scan_body ?? x.body_type;
+  const color = typeof (x.scan_color ?? x.color) === "string" ? (x.scan_color ?? x.color).toLowerCase() : "";
+  const look = {};
+  if (VEHICLE_BODIES.includes(body)) look.body_type = body;
+  if (/^#[0-9a-f]{6}$/.test(color)) look.color = color;
+  return look;
+}
 export const PLATE_HINT = "Usa de 3 a 15 caracteres con letras y números. Ejemplo: ABC-123.";
 export const normalizePlate = (value) => value.replace(/[ -]/g, "").toUpperCase();
 

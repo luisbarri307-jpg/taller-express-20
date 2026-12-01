@@ -226,6 +226,8 @@
   right: -90px;
   bottom: -120px;
   color: rgba(255, 255, 255, 0.03);
+  /* Decorativa: no debe tapar los enlaces de acceso del equipo en móvil. */
+  pointer-events: none;
 }
 .final-card .eyebrow {
   color: var(--orange);
@@ -255,9 +257,14 @@
   color: var(--muted);
 }
 .staff-access a {
+  position: relative;
+  /* Área de toque más alta sin mover el texto (el relleno vertical de un
+     elemento en línea no cambia el alto de la línea). */
+  padding: 6px 2px;
   color: #e9e5e0;
   text-decoration: underline;
   text-underline-offset: 3px;
+  touch-action: manipulation;
 }
 .staff-access a:hover {
   color: var(--orange-light);

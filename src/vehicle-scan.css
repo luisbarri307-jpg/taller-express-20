@@ -1,0 +1,204 @@
+/* Registro con foto (AI Scan). Usa los tokens de design-system.css. */
+.vehicle-scan {
+  display: grid;
+  gap: var(--s-6, 24px);
+  padding: var(--s-6, 24px);
+  border-radius: var(--r-lg, 20px);
+  border: 1px solid var(--c-accent-line, rgba(255, 107, 26, 0.4));
+  background:
+    radial-gradient(ellipse 70% 90% at 0% 0%, rgba(255, 107, 26, 0.12), transparent 60%),
+    var(--c-surface, #171a20);
+}
+.scan-head h3 {
+  margin: var(--s-3, 12px) 0 var(--s-2, 8px);
+  font-size: var(--fs-2xl, 24px);
+}
+.scan-head p {
+  max-width: 620px;
+  font-size: var(--fs-sm, 14px);
+  line-height: 1.6;
+}
+.scan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2, 8px);
+  padding: 6px 12px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--c-accent-soft, rgba(255, 107, 26, 0.12));
+  color: var(--c-accent-hover, #ff8340);
+  font-size: var(--fs-xs, 12px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.scan-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: var(--s-6, 24px);
+  align-items: start;
+}
+.scan-drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--r-md, 12px);
+  border: 1.5px dashed var(--c-line-strong, rgba(240, 242, 245, 0.18));
+  background: var(--c-bg-raised, #121419);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-2, 220ms),
+    background-color var(--dur-2, 220ms);
+}
+.scan-drop:hover,
+.scan-drop:focus-within {
+  border-color: var(--c-accent, #ff6b1a);
+  background: rgba(255, 107, 26, 0.05);
+}
+.scan-drop.has-photo {
+  border-style: solid;
+}
+.scan-drop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scan-drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.scan-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2, 8px);
+  padding: var(--s-4, 16px);
+  text-align: center;
+  color: var(--c-text-2, #b4b9c2);
+}
+.scan-empty svg {
+  color: var(--c-accent, #ff6b1a);
+}
+.scan-empty strong {
+  color: var(--c-text, #f0f2f5);
+  font-size: var(--fs-md, 16px);
+}
+.scan-empty small {
+  font-size: var(--fs-xs, 12px);
+}
+.scan-result {
+  display: grid;
+  gap: var(--s-4, 16px);
+  align-content: start;
+  font-size: var(--fs-sm, 14px);
+}
+.scan-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3, 12px);
+  margin: 0;
+}
+.scan-facts div {
+  padding: var(--s-3, 12px) var(--s-4, 16px);
+  border-radius: var(--r-md, 12px);
+  border: 1px solid var(--c-line, rgba(240, 242, 245, 0.09));
+  background: var(--c-bg-raised, #121419);
+}
+.scan-facts dt {
+  font-size: var(--fs-xs, 12px);
+  color: var(--c-text-3, #868c96);
+}
+.scan-facts dd {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2, 8px);
+  margin: 4px 0 0;
+  font-size: var(--fs-md, 16px);
+  font-weight: 600;
+  color: var(--c-text, #f0f2f5);
+}
+.scan-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--c-line-strong, rgba(240, 242, 245, 0.18));
+}
+.scan-ok,
+.scan-warning,
+.scan-working {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2, 8px);
+  margin: 0;
+  line-height: 1.5;
+}
+.scan-ok {
+  color: var(--c-success, #3ccf8e);
+}
+.scan-warning {
+  color: #ffc48a;
+}
+.scan-warning svg,
+.scan-ok svg {
+  flex: none;
+  margin-top: 2px;
+}
+.scan-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3, 12px);
+}
+.scan-confirm .scan-warning {
+  flex-basis: 100%;
+}
+.scan-spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--c-line-strong, rgba(240, 242, 245, 0.18));
+  border-top-color: var(--c-accent, #ff6b1a);
+  animation: scan-spin 0.8s linear infinite;
+}
+@keyframes scan-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.scan-stage {
+  display: grid;
+  gap: var(--s-2, 8px);
+}
+.scan-viewport {
+  position: relative;
+  height: 380px;
+  overflow: hidden;
+  border-radius: var(--r-md, 12px);
+  border: 1px solid var(--c-line, rgba(240, 242, 245, 0.09));
+  background: var(--c-bg-raised, #121419);
+  isolation: isolate;
+}
+.scan-caption {
+  margin-top: var(--s-2, 8px);
+  font-size: var(--fs-xs, 12px);
+}
+@media (max-width: 760px) {
+  .scan-body {
+    grid-template-columns: 1fr;
+  }
+  .scan-viewport {
+    height: 300px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-spinner {
+    animation: none;
+  }
+}
+.scan-viewport .car-stage {
+  position: relative;
+  height: 100%;
+}

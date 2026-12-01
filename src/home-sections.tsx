@@ -50,7 +50,7 @@ const FEATURES = [
   {
     icon: Car,
     title: "Tu garaje en 3D",
-    copy: "Cada vehículo registrado tiene su modelo 3D con las proporciones de su carrocería y el color que elijas.",
+    copy: "Sube una foto y la IA genera el modelo 3D de tu auto con su carrocería y su color. Cámbialo cuando quieras.",
     wide: true,
   },
   {
@@ -150,7 +150,7 @@ export function PlatformFeatures() {
   return (
     <section className="section home-features" id="plataforma" aria-labelledby="features-title">
       <div className="section-top">
-        <p className="eyebrow">03 — LA PLATAFORMA</p>
+        <p className="eyebrow">04 — LA PLATAFORMA</p>
         <h2 id="features-title">
           Tu servicio,
           <br />
@@ -177,7 +177,7 @@ export function Faq() {
   return (
     <section className="section home-faq" id="preguntas" aria-labelledby="faq-title">
       <div className="section-top">
-        <p className="eyebrow">04 — PREGUNTAS FRECUENTES</p>
+        <p className="eyebrow">05 — PREGUNTAS FRECUENTES</p>
         <h2 id="faq-title">
           Claro desde
           <br />
@@ -221,6 +221,84 @@ export function FinalCta({ signedIn }: { signedIn: boolean }) {
           <a href="#acceso/trabajador">Acceso de trabajador</a> ·{" "}
           <a href="#acceso/administrador">Acceso de administrador</a>
         </p>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Mecanismo del registro con foto. Muestra qué viaja (la foto, una sola vez),
+ * qué vuelve (datos estructurados) y quién decide (el cliente confirma).
+ */
+export function ScanFlow({ signedIn }: { signedIn: boolean }) {
+  const nodes = [
+    { x: 20, label: "Tu foto", sub: "del auto completo" },
+    { x: 250, label: "IA de visión", sub: "Gemini" },
+    { x: 480, label: "Tú confirmas", sub: "editas si hace falta" },
+    { x: 710, label: "Tu auto en 3D", sub: "carrocería y color" },
+  ];
+  const edges = [
+    { x: 190, top: "se envía 1 vez", bottom: "no se guarda" },
+    { x: 420, top: "marca · modelo", bottom: "carrocería · color" },
+    { x: 650, top: "al guardar", bottom: "queda en tu garaje" },
+  ];
+  return (
+    <section className="section home-scan" id="registro-foto" aria-labelledby="scan-title">
+      <div className="section-top">
+        <p className="eyebrow">03 — REGISTRO CON FOTO</p>
+        <h2 id="scan-title">
+          De una foto
+          <br />
+          <em>a tu auto en 3D.</em>
+        </h2>
+        <p>Sube una foto al registrar tu vehículo y en segundos ves su modelo 3D con su carrocería y su color.</p>
+      </div>
+      <figure className="scan-figure">
+        <svg viewBox="0 0 880 150" role="img" aria-label="La foto se envía una vez a la IA de visión, que devuelve marca, modelo, carrocería y color; tú confirmas y se genera tu auto en 3D. La foto no se guarda.">
+          <defs>
+            <marker id="scan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0L10 5L0 10z" fill="currentColor" />
+            </marker>
+          </defs>
+          {nodes.map((n, i) => (
+            <g key={n.label}>
+              <rect
+                x={n.x}
+                y={40}
+                width={150}
+                height={70}
+                rx={14}
+                fill="none"
+                stroke={i === 3 ? "#ff6b1a" : "currentColor"}
+                strokeOpacity={i === 3 ? 1 : 0.35}
+                strokeWidth={i === 3 ? 2 : 1.5}
+              />
+              <text x={n.x + 75} y={71} textAnchor="middle" fontSize="15" fontWeight="600" fill="currentColor">
+                {n.label}
+              </text>
+              <text x={n.x + 75} y={92} textAnchor="middle" fontSize="12" fill="currentColor" fillOpacity="0.6">
+                {n.sub}
+              </text>
+            </g>
+          ))}
+          {edges.map((e) => (
+            <g key={e.x}>
+              <line x1={e.x - 18} y1={75} x2={e.x + 56} y2={75} stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.5" markerEnd="url(#scan-arrow)" />
+              <text x={e.x + 20} y={28} textAnchor="middle" fontSize="11.5" fill="currentColor" fillOpacity="0.75">{e.top}</text>
+              <text x={e.x + 20} y={132} textAnchor="middle" fontSize="11.5" fill="currentColor" fillOpacity="0.55">{e.bottom}</text>
+            </g>
+          ))}
+        </svg>
+        <figcaption>
+          La foto solo viaja para el análisis. Si la IA duda, no aplica nada sin
+          tu confirmación; el modelo 3D es una representación de tu tipo de auto,
+          no un escaneo exacto.
+        </figcaption>
+      </figure>
+      <div className="steps-cta">
+        <a className="primary btn-lg" href={signedIn ? "#mi-taller/vehiculos" : "#acceso/cliente"}>
+          Registrar mi auto con foto <ArrowUpRight size={18} />
+        </a>
       </div>
     </section>
   );

@@ -33,7 +33,10 @@ import {
 } from "react";
 import { createRoot } from "react-dom/client";
 import { ExpressExplorer } from "./express-explorer";
-import { Faq, FinalCta, HowItWorks, PlatformFeatures } from "./home-sections";
+import { VehicleScan } from "./vehicle-scan";
+import { readVehicleBody, saveVehicleLook } from "./photo-utils";
+import { vehicleKey } from "./vehicle-preview.mjs";
+import { Faq, FinalCta, HowItWorks, PlatformFeatures, ScanFlow } from "./home-sections";
 import "./home.css";
 import { useServiceSelection } from "./service-selection";
 import {
@@ -250,7 +253,7 @@ function App() {
   }, []);
   useEffect(() => {
     if (
-      ["#explorar", "#como-funciona", "#plataforma", "#preguntas", "#accesos"].includes(hash)
+      ["#explorar", "#como-funciona", "#registro-foto", "#plataforma", "#preguntas", "#accesos"].includes(hash)
     )
       requestAnimationFrame(() =>
         document.getElementById(hash.slice(1))?.scrollIntoView(),
@@ -471,6 +474,7 @@ function Home({ signedIn }: { signedIn: boolean }) {
       </section>
       <ExpressExplorer signedIn={signedIn} />
       <HowItWorks signedIn={signedIn} />
+      <ScanFlow signedIn={signedIn} />
       <PlatformFeatures />
       <Faq />
       <FinalCta signedIn={signedIn} />
@@ -808,10 +812,16 @@ function VehicleViewer({
   vehicle,
   zone = "general",
 }: {
-  vehicle?: Pick<Vehicle, "make" | "model"> | null;
+  vehicle?: (Pick<Vehicle, "make" | "model"> & { plate?: string }) | null;
   zone?: RepairZone;
 }) {
-  const preview = useMemo(() => vehiclePreview(vehicle), [vehicle]);
+  const preview = useMemo(
+    () =>
+      vehicle
+        ? vehiclePreview(vehicle, { body: readVehicleBody(vehicleKey(vehicle)) })
+        : null,
+    [vehicle],
+  );
   const specific = preview?.kind === "exact";
   return (
     <div className="service-viewer">
@@ -823,7 +833,9 @@ function VehicleViewer({
       <p className="muted">
         {specific
           ? "Modelo 3D del Dodge Challenger R/T."
-          : preview?.kind === "reference"
+          : preview?.kind === "scanned"
+            ? "Modelo 3D generado con la carrocería y el color de tu foto. Puedes cambiar el color arriba a la derecha."
+            : preview?.kind === "reference"
             ? "Modelo 3D generado con las proporciones de este modelo. Elige su color arriba a la derecha."
             : preview
               ? "Modelo 3D generado con proporciones típicas de su carrocería. Elige su color arriba a la derecha."
@@ -2363,6 +2375,15 @@ function Portal({
           : checked;
       const result = await api(route, payload);
       form.reset();
+      if (route === "vehicles") {
+        // Carrocería y color de AI Scan para el modelo 3D de este vehículo.
+        // Se leen los valores capturados antes de reiniciar el formulario.
+        const vehicle = checked as { make: string; model: string; plate: string };
+        saveVehicleLook(vehicleKey(vehicle), {
+          body: String(input.scan_body || "") || undefined,
+          color: String(input.scan_color || "") || undefined,
+        });
+      }
       if (route === "requests") {
         clearServicePhoto();
         clearExplorerSelection();
@@ -2709,6 +2730,7 @@ function Portal({
                   tabIndex={-1}
                   onSubmit={(e) => save(e, "vehicles")}
                 >
+                  <VehicleScan />
                   <VehicleCatalog selectable />
                   <label>
                     Marca

@@ -56,6 +56,7 @@ import {
 import "./style.css";
 import "./operation-workspace.css";
 import "./interior-depth.css";
+import "./premium.css";
 import { parseStoredData, validateOperationFields } from "./storage.mjs";
 import { addEntryParents } from "./back-navigation.mjs";
 import { normalizePlate, validatePlate } from "./validation.mjs";
@@ -137,6 +138,14 @@ function readData(): { data: State; error: string } {
         "No se pudieron recuperar los datos locales. Se muestra una sesión de ejemplo; no se sobrescribirá la información guardada.",
     };
   }
+}
+// Tono visual del estado: mismo código de color que el portal (texto siempre visible).
+function stageTone(stage: string) {
+  const key = stage.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  if (key.startsWith("listo") || key.startsWith("entreg")) return "listo";
+  if (key.startsWith("repar") || key.startsWith("autoriz")) return "reparacion";
+  if (key.startsWith("diagn") || key.startsWith("cotiz")) return "diagnostico";
+  return "recibida";
 }
 const pendingOperations = inFlightRequests();
 function operationRequest(input?: {
@@ -737,7 +746,10 @@ function App({ operation }: { operation?: Operations }) {
               </strong>
               <span>{o.service}</span>
             </div>
-            <span className={"status " + (o.stage === "Listo" ? "ready" : "")}>
+            <span
+              className={"status " + (o.stage === "Listo" ? "ready" : "")}
+              data-status={stageTone(o.stage)}
+            >
               {o.stage}
             </span>
             <button
@@ -1450,7 +1462,9 @@ function App({ operation }: { operation?: Operations }) {
                         )}
                         <div className="card-top">
                           <span className="mono">{o.id}</span>
-                          <span className="status">{o.stage}</span>
+                          <span className="status" data-status={stageTone(o.stage)}>
+                            {o.stage}
+                          </span>
                         </div>
                         <h2>{vehicle(o.vehicle)?.name}</h2>
                         <p>{o.service}</p>

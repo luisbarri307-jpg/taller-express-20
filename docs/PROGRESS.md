@@ -128,3 +128,45 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
   - Toque inmediato (`touch-action: manipulation`), sin resaltado gris al tocar, sin seleccionar el texto de los controles y campos de 16 px en pantallas táctiles para que iOS no haga zoom.
   - Entrada escalonada (280 ms, retrasos de 40/75/105/125 ms) de tarjetas del garaje, lista de mantenimiento y datos del registro con foto. Con movimiento reducido queda solo un fundido.
 - **Pruebas:** 91/91 y compilación correctas. Verificado en el navegador que el inicio no cambia y que acceso y portal usan las nuevas transiciones. La sensación táctil requiere un teléfono real para confirmarse, como indica la skill.
+
+## 2026-11-30 · Skill frontend-design aplicada a portal y acceso
+- **Instalada** `anthropics/skills@frontend-design` (oficial).
+- **Ya estaba instalado** el plugin `design@knowledge-work-plugins`; es el que se usó para crítica, sistema de diseño, investigación y textos.
+- **No instalada** `sigmastudioz/agent-skills@visualizer`: repositorio de 1 estrella con scripts de Python que la skill ejecutaría con permisos completos, y su propósito (videos y escenas 3D cinematográficas) no aplica.
+- **Alcance elegido por el propietario:** portal y acceso; el inicio no cambia.
+- **Plan de la skill**, revisado contra sus «defaults» genéricos:
+  - Tipografía Barlow Condensed y Barlow, la familia de la marca, con números tabulares. Sustituyen a Space Grotesk e Inter, que se desinstalaron.
+  - La placa del auto como elemento memorable: chip color hueso tipo matrícula.
+  - Una acción principal según el momento, más acciones discretas.
+  - Conteos en una frase en vez de números grandes con etiqueta.
+- **Se quitó:**
+  - La foto de un Nissan 350Z que el resumen mostraba como «Imagen de referencia» para cualquier auto; ahora solo aparece la foto real del cliente.
+  - Las etiquetas en mayúsculas («MI TALLER / CLIENTE», «TALLER EXPRESS», «ACCESO · Cliente»).
+  - Las flechas decorativas del menú lateral, del botón de entrar y de «Ver todos los servicios».
+  - Los accesos rápidos que repetían el menú (Mis servicios, Mi garaje, Visor 3D).
+- **Verificación:** portal con datos de prueba inyectados solo en el navegador de pruebas (no están en el código), en escritorio y móvil sin desbordes. 91/91 pruebas y compilación correctas.
+
+## 2026-11-30 · Capa premium: botones y apartados de cliente, trabajador y administrador
+- **Instaladas** `nextlevelbuilder/ui-ux-pro-max-skill@ui-ux-pro-max` (MIT) y `emilkowalski/skills@emil-design-eng` (ya presente). Su generador de sistemas propuso dorado claro y verde neón; se descartaron por no ser de la marca y se tomaron sus reglas UX: objetivos de 44 px, foco visible, estado «cargando» en botones, contraste 4.5:1 y estado con texto además de color.
+- **Nuevo `src/premium.css`**, importado al final en `src/main.tsx` y `src/demo.tsx` y limitado a `body:not(.is-home)`; el inicio no cambia (verificado: 0 elementos del inicio cambian de estilo con la capa activa).
+  - **Botones rediseñados** con una sola jerarquía en toda la app: principal naranja con brillo superior y sombra de color; secundario grafito con borde fino; terciario de texto subrayado; solo ícono de 44 px. Presión `scale(0.97)` en 120 ms, hover solo con ratón, foco naranja con anillo y `aria-busy="true"` muestra un indicador de carga.
+  - **Superficies** de portal y Centro de operación con borde fino, luz superior y sombra profunda.
+  - **Menú lateral** traslúcido con la sección activa en naranja y barra indicadora; elementos alineados a la izquierda.
+  - **Filas de servicio** (`src/main.tsx`): fecha y folio en una línea sin puntos medios, placa en miniatura y estado con color por etapa (recibida gris, diagnóstico ámbar, reparación naranja, listo verde).
+  - **Centro de operación** (`src/demo.tsx`): la función `stageTone` asigna el mismo código de color a las etapas de las órdenes; buscador con el contenedor como campo.
+  - Accesos rápidos con la misma forma que los botones (antes eran píldoras).
+- **Corregido durante la verificación:** el botón de menú móvil y el de cerrar menú aparecían en escritorio porque la capa forzaba `display`; ahora se excluyen.
+- **Pruebas:** 91/91 y compilación correctas. Verificado en el navegador: resumen y solicitudes de administrador, cliente, trabajador, Centro de operación (órdenes, cotizaciones) y móvil a 390 px, con datos de prueba inyectados solo en el navegador.
+- **Pendiente:** migración de Supabase para tipo de carrocería y color (requiere autorización); publicar cuando el propietario lo indique.
+
+## 2026-11-30 · Revisión: subida de fotos y restricción de solo autos
+- **Pedido del propietario:** conservar la subida de imágenes, la restricción de solo autos y las funciones pedidas antes.
+- **Auditoría contra el código previo a estas sesiones (`e6edbca`) y contra `main`:** no se quitó ninguna función de subida ni validación. Siguen activos:
+  - Foto del auto en la solicitud de servicio.
+  - Foto adjunta en el chat del servicio.
+  - Foto de perfil.
+  - Registro con foto (AI Scan).
+  - En el servidor, el detector `lib/vehicle-photo.mjs` (COCO-SSD) aprueba solo fotos con un auto como sujeto principal, en solicitudes y chat.
+- **Prueba real del detector** con imágenes del proyecto convertidas a JPEG: dos fotos de autos y una de un Porsche en taller fueron aprobadas; un primer plano de motor con un mecánico fue rechazado con «Solo se permiten imágenes donde se vea claramente un auto.» (422).
+- **Ajuste en `src/vehicle-scan.tsx`:** si la IA indica que la foto no es un auto, ahora se descarta la imagen y no se llena ningún dato. Antes solo mostraba el aviso y dejaba la foto en pantalla. Verificado en el navegador con respuesta simulada: aviso visible, sin foto y sin carrocería.
+- **Pruebas:** 91/91 y compilación correctas.

@@ -104,7 +104,9 @@ export function VehicleScan() {
       const result = json.data as Scan;
       setScan(result);
       setState("done");
-      if (result.is_vehicle && result.confidence >= CONFIDENT) fill(result, true);
+      // Solo se aceptan fotos de autos: si no lo es, se descarta la imagen.
+      if (!result.is_vehicle) setPhoto("");
+      else if (result.confidence >= CONFIDENT) fill(result, true);
     } catch (failure) {
       setError(
         (failure as Error).message +

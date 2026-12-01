@@ -1,0 +1,401 @@
+/* =============================================================================
+   Taller Express — capa premium para portal (cliente, trabajador, admin),
+   acceso y Centro de operación. No aplica al inicio (body.is-home).
+   Skills: frontend-design, emil-design-eng, ui-ux-pro-max (reglas UX),
+   mobile-native. Documentación: docs/SISTEMA-DE-DISENO.md
+   ========================================================================== */
+
+body:not(.is-home) {
+  --p-bg: #0b0d10;
+  --p-raised: #111318;
+  --p-surface: #16191f;
+  --p-surface-2: #1c2027;
+  --p-line: rgba(240, 242, 245, 0.08);
+  --p-line-2: rgba(240, 242, 245, 0.14);
+  --p-highlight: rgba(255, 255, 255, 0.06);
+  --p-text: #f0f2f5;
+  --p-text-2: #b6bbc4;
+  --p-text-3: #878d98;
+  --p-accent: #ff6b1a;
+  --p-accent-2: #ff8a45;
+  --p-accent-3: #e2560b;
+  --p-ok: #3ccf8e;
+  --p-warn: #f4b740;
+  --p-info: #5aa9ff;
+  --p-danger: #ff5d5d;
+  --p-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --p-radius: 12px;
+  --p-radius-lg: 18px;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(255, 107, 26, 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(90, 169, 255, 0.04), transparent 60%),
+    var(--p-bg);
+  color: var(--p-text);
+}
+
+/* ---- Botones --------------------------------------------------------------
+   Jerarquía única en toda la app:
+   principal (.primary)  · secundario (.outline, .secondary, .glass-control)
+   terciario (.text-button, .text-link) · solo ícono (.icon-button)
+   ------------------------------------------------------------------------- */
+body:not(.is-home) :is(.primary, .outline, .secondary, .glass-control, .icon-button, .nav-cta):not(.menu-toggle, .close-menu, .mobile-toggle) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--p-radius);
+  font: 600 15px / 1 Barlow, system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  isolation: isolate;
+  transition:
+    transform 120ms var(--p-ease),
+    background-color 160ms var(--p-ease),
+    border-color 160ms var(--p-ease),
+    box-shadow 200ms var(--p-ease),
+    color 160ms var(--p-ease);
+  backdrop-filter: none;
+}
+body:not(.is-home) :is(.primary, .outline, .secondary, .glass-control, .icon-button) svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+/* Principal: naranja con brillo superior y sombra de color. */
+body:not(.is-home) :is(.primary, .glass-control-accent, .garage-primary) {
+  color: #fff;
+  border: 1px solid rgba(255, 170, 120, 0.55);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 48%),
+    linear-gradient(180deg, var(--p-accent-2), var(--p-accent) 55%, var(--p-accent-3));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.18) inset,
+    0 8px 20px -10px rgba(255, 107, 26, 0.8),
+    0 2px 4px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+/* Secundario: grafito "maquinado" con luz superior. */
+body:not(.is-home) :is(.outline, .secondary, .glass-control:not(.glass-control-accent), .nav-cta) {
+  color: var(--p-text);
+  border: 1px solid var(--p-line-2);
+  background:
+    linear-gradient(180deg, var(--p-highlight), rgba(255, 255, 255, 0) 60%),
+    var(--p-surface-2);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+/* Solo ícono: cuadrado, siempre con etiqueta accesible en el marcado. */
+body:not(.is-home) .icon-button {
+  width: 44px;
+  padding: 0;
+  color: var(--p-text-2);
+  border: 1px solid var(--p-line);
+  background: var(--p-surface);
+}
+/* Terciario: texto con subrayado sutil. */
+body:not(.is-home) :is(.text-button, .text-link) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--p-text-2);
+  font: 600 14px / 1 Barlow, system-ui, sans-serif;
+  text-decoration: underline;
+  text-decoration-color: rgba(240, 242, 245, 0.25);
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+body:not(.is-home) :is(.primary, .outline, .secondary, .glass-control, .icon-button, .nav-cta, .garage-actions > *):active:not(:disabled) {
+  transform: scale(0.97);
+}
+body:not(.is-home) :is(.primary, .outline, .secondary, .glass-control, .icon-button):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+/* Cargando: indicador en el botón mientras la petición está en curso. */
+body:not(.is-home) :is(.primary, .outline, .secondary)[aria-busy="true"] {
+  color: transparent;
+  text-shadow: none;
+  pointer-events: none;
+}
+body:not(.is-home) :is(.primary, .outline, .secondary)[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: p-spin 700ms linear infinite;
+}
+@keyframes p-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+body:not(.is-home) :is(.primary, .outline, .secondary, .glass-control, .icon-button, .text-button, .text-link, .nav-cta):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--p-bg), 0 0 0 4px var(--p-accent);
+}
+body:not(.is-home) :is(.btn-sm) {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+@media (hover: hover) and (pointer: fine) {
+  body:not(.is-home) :is(.primary, .glass-control-accent, .garage-primary):hover {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 48%),
+      linear-gradient(180deg, #ff9a5c, var(--p-accent-2) 55%, var(--p-accent));
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.3) inset,
+      0 12px 26px -10px rgba(255, 107, 26, 0.95),
+      0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+  body:not(.is-home) :is(.outline, .secondary, .glass-control:not(.glass-control-accent), .nav-cta, .icon-button):hover {
+    border-color: rgba(240, 242, 245, 0.26);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 60%),
+      #22262e;
+    color: var(--p-text);
+  }
+  body:not(.is-home) :is(.text-button, .text-link):hover {
+    color: var(--p-text);
+    text-decoration-color: var(--p-accent);
+  }
+}
+
+/* ---- Superficies ---------------------------------------------------------- */
+body:not(.is-home) :is(.portal-block, .panel, .garage-hero, .garage-progress, .express-panel, .real-maintenance, .vehicle-scan) {
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 120px),
+    var(--p-surface);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 24px 48px -28px rgba(0, 0, 0, 0.85);
+}
+body:not(.is-home) .garage-hero {
+  background:
+    radial-gradient(500px 220px at 100% 0%, rgba(255, 107, 26, 0.1), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 120px),
+    var(--p-surface);
+}
+
+/* ---- Navegación del portal ----------------------------------------------- */
+body:not(.is-home) .portal-nav {
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius-lg);
+  background: rgba(22, 25, 31, 0.72);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+body:not(.is-home) .portal-nav > button,
+body:not(.is-home) .portal-nav > a:not(.glass-control) {
+  position: relative;
+  min-height: 44px;
+  border-radius: 10px;
+  color: var(--p-text-2);
+  font: 500 15px / 1 Barlow, system-ui, sans-serif;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+body:not(.is-home) .portal-nav > :is(button, a).glass-control,
+body:not(.is-home) .portal-nav > :is(button, a) {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 12px;
+  width: 100%;
+}
+body:not(.is-home) .portal-nav > button.selected.glass-control {
+  background: rgba(255, 107, 26, 0.1);
+  box-shadow: none;
+}
+body:not(.is-home) .portal-nav > button[aria-current="page"] {
+  color: var(--p-text);
+  background: rgba(255, 107, 26, 0.1);
+  border-color: rgba(255, 107, 26, 0.28);
+}
+body:not(.is-home) .portal-nav > button[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--p-accent);
+}
+body:not(.is-home) .portal-nav > button[aria-current="page"] svg {
+  color: var(--p-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  body:not(.is-home) .portal-nav > button:not([aria-current="page"]):hover {
+    color: var(--p-text);
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+/* ---- Filas de servicio ---------------------------------------------------- */
+body:not(.is-home) .service-row {
+  border: 1px solid var(--p-line);
+  border-radius: 14px;
+  background: var(--p-raised);
+  transition: border-color 160ms var(--p-ease), background-color 160ms var(--p-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  body:not(.is-home) .service-row:hover {
+    border-color: var(--p-line-2);
+    background: #14171c;
+  }
+}
+body:not(.is-home) .service-row h3 {
+  margin: 4px 0 2px;
+  font: 700 22px / 1.1 "Barlow Condensed", Barlow, sans-serif;
+}
+body:not(.is-home) .service-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--p-text-3);
+}
+body:not(.is-home) .service-folio {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+body:not(.is-home) .service-vehicle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--p-text-2);
+}
+.te-plate-mini {
+  display: inline-block;
+  padding: 2px 8px 3px;
+  border-radius: 5px;
+  border: 1.5px solid #1b1d22;
+  background: linear-gradient(180deg, #f6f5f0, #e4e2da);
+  color: #15171b;
+  font: 700 14px / 1 "Barlow Condensed", Barlow, sans-serif;
+  letter-spacing: 0.08em;
+}
+/* Estado del servicio: color + texto, nunca solo color. */
+body:not(.is-home) .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font: 600 13px / 1 Barlow, system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--p-text-2);
+}
+body:not(.is-home) .status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+body:not(.is-home) .status[data-status="recibida"] {
+  color: #aeb4be;
+}
+body:not(.is-home) .status[data-status="diagnostico"] {
+  color: var(--p-warn);
+}
+body:not(.is-home) .status[data-status="reparacion"] {
+  color: var(--p-accent-2);
+}
+body:not(.is-home) .status[data-status="listo"] {
+  color: var(--p-ok);
+}
+
+/* ---- Accesos rápidos ------------------------------------------------------ */
+body:not(.is-home) .garage-actions > :is(a, button):not(.garage-primary) {
+  border: 1px solid var(--p-line-2);
+  background:
+    linear-gradient(180deg, var(--p-highlight), rgba(255, 255, 255, 0) 60%),
+    var(--p-surface-2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: var(--p-text);
+}
+body:not(.is-home) .garage-actions > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--p-radius);
+  font: 600 15px / 1 Barlow, system-ui, sans-serif;
+  transition: transform 120ms var(--p-ease), background-color 160ms var(--p-ease), border-color 160ms var(--p-ease);
+}
+body:not(.is-home) .garage-actions svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---- Campos --------------------------------------------------------------- */
+body:not(.is-home) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
+  border-radius: var(--p-radius);
+  border: 1px solid var(--p-line-2);
+  background: var(--p-raised);
+  color: var(--p-text);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4) inset;
+}
+/* Buscador con ícono: el contenedor es el campo; el input va limpio dentro. */
+body:not(.is-home) label.search {
+  border-radius: var(--p-radius);
+  border: 1px solid var(--p-line-2);
+  background: var(--p-raised);
+}
+body:not(.is-home) label.search input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body:not(.is-home) label.search:focus-within {
+  border-color: var(--p-accent);
+  box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.28);
+}
+body:not(.is-home) label.search input:focus-visible {
+  box-shadow: none;
+}
+body:not(.is-home) :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--p-accent);
+  box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.is-home) :is(.primary, .outline, .secondary, .glass-control, .icon-button, .garage-actions > *) {
+    transition: background-color 160ms, border-color 160ms, color 160ms;
+  }
+  body:not(.is-home) :is(.primary, .outline, .secondary, .glass-control, .icon-button, .garage-actions > *):active {
+    transform: none;
+  }
+  body:not(.is-home) :is(.primary, .outline, .secondary)[aria-busy="true"]::after {
+    animation-duration: 1.6s;
+  }
+}

@@ -51,7 +51,6 @@
     border-color var(--dur-2, 220ms),
     background-color var(--dur-2, 220ms);
 }
-.scan-drop:hover,
 .scan-drop:focus-within {
   border-color: var(--c-accent, #ff6b1a);
   background: rgba(255, 107, 26, 0.05);
@@ -201,4 +200,12 @@
 .scan-viewport .car-stage {
   position: relative;
   height: 100%;
+}
+
+/* :hover solo con puntero fino: en pantallas táctiles el hover se queda pegado tras tocar. */
+@media (hover: hover) and (pointer: fine) {
+  .scan-drop:hover {
+  border-color: var(--c-accent, #ff6b1a);
+  background: rgba(255, 107, 26, 0.05);
+}
 }

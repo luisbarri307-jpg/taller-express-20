@@ -97,3 +97,34 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
 - Se retiran del inicio el nuevo hero y la sección «Registro con foto». El registro con foto sigue disponible dentro de Mi taller → Vehículos.
 - El sistema de diseño (`src/design-system.css`) ahora aplica solo fuera del inicio: la app marca `body.is-home` antes del primer pintado y las reglas nuevas usan `body:not(.is-home)`. Acceso y portal mantienen tipografía, botones y campos nuevos.
 - Verificado en el navegador: el inicio coincide con producción y la página de acceso usa el diseño nuevo. 88/88 pruebas y compilación correctas.
+
+## 2026-11-30 · Modelos 3D reales por marca y modelo (primer modelo: Nissan Versa)
+- **Revisión de licencias** de los 16 GLB que descargó el propietario desde Sketchfab, leyendo `asset.extras` de cada archivo:
+  - 11 son de Ddiaz Design con CC BY-NC-SA (no comercial): descartados.
+  - El Hilux de Belmihoub es Sketchfab Standard (no permite servirlo para descarga): descartado.
+  - El Skyline de tangwang920 viene de un usuario que resube modelos ajenos: descartado.
+  - Solo el **Nissan Versa de Velrifea (CC BY 4.0)** es utilizable. Nota de procedencia en `public/models/real/CREDITOS.md`.
+- **Instalación:** `public/models/real/nissan-versa-v1.glb`, optimizado de 1.7 MB a 324 KB (213 KB por red) sin tocar la geometría; la atribución sigue dentro del archivo.
+- **Catálogo** `src/real-models.mjs`: marca, modelos que reconoce (versa, tiida), materiales de pintura y piezas identificadas por posición y color (llantas, rines, cristales, faros, calaveras, limpiaparabrisas). `vehiclePreview` prefiere el modelo real; las vistas de servicio con zonas siguen con el modelo generado.
+- **Visor** `src/RealCarStage.tsx`:
+  - Pinta el auto del color elegido o del detectado por AI Scan, y lo guarda por vehículo.
+  - Al **desarmar**, las ruedas salen hacia fuera, vidrios y limpiaparabrisas suben y las calaveras se separan. Los faros quedan fijos porque comparten material con la parrilla.
+  - Panel **Mantenimiento requerido** (`src/maintenance-catalog.mjs`): al tocar una pieza se resalta en el auto y muestra tareas e intervalos de referencia general, sin precios y con el aviso de confirmar en el manual. Si el modelo no detalla la pieza (motor, batería), lo dice.
+  - Mismas medidas de rendimiento que el inicio: dibujo bajo demanda, preparación de sombreadores por partes y materiales ligeros.
+- **Pruebas:** 3 nuevas (existencia, peso, licencia CC BY y materiales del modelo; detección por marca y modelo; catálogo de mantenimiento). 91/91 en total. En el navegador: color, despiece y resaltado de llantas, sin errores.
+- **Límites:**
+  - Puertas y cofre vienen unidos a la carrocería en este modelo, así que el despiece es parcial.
+  - Es un Versa hatchback; el sedán comparte mecánica.
+  - El color se guarda en el navegador.
+- **Siguiente:** revisar más modelos que descargue el propietario (Hilux de David_Holiday, Aveo de creativelion y otros CC BY) y agregarlos al catálogo.
+
+## 2026-11-30 · Skills de diseño de Emil Kowalski aplicadas a acceso y portal
+- **Instaladas** con el CLI oficial `skills` de Vercel (`npx skills@1.9.1 add emilkowalski/skills -g -a claude-code`): 20 skills en `~/.claude/skills`. El repositorio es MIT, de solo texto, sin scripts.
+- **No instalada:** `kaiyihe699-max/codex-skills@generate-lut`. Genera LUTs de color para cámaras Panasonic (no sirve para diseño web), viene de un autor con 1 estrella y trae binarios.
+- **Aplicadas** `emil-design-eng` y `mobile-native` solo fuera del inicio, que conserva su diseño:
+  - Todos los `:hover` (sistema de diseño, asistente, registro con foto, garaje y agenda) quedan dentro de `@media (hover: hover) and (pointer: fine)`, para que no se queden pegados en pantallas táctiles.
+  - Retroalimentación al presionar: `scale(0.97)` en 120 ms con `cubic-bezier(0.23, 1, 0.32, 1)` en botones, rayos, mantenimiento, sugerencias del asistente y muestras de color.
+  - Se reemplazaron los `transition: all` (asistente, encabezado, selects) por propiedades concretas.
+  - Toque inmediato (`touch-action: manipulation`), sin resaltado gris al tocar, sin seleccionar el texto de los controles y campos de 16 px en pantallas táctiles para que iOS no haga zoom.
+  - Entrada escalonada (280 ms, retrasos de 40/75/105/125 ms) de tarjetas del garaje, lista de mantenimiento y datos del registro con foto. Con movimiento reducido queda solo un fundido.
+- **Pruebas:** 91/91 y compilación correctas. Verificado en el navegador que el inicio no cambia y que acceso y portal usan las nuevas transiciones. La sensación táctil requiere un teléfono real para confirmarse, como indica la skill.

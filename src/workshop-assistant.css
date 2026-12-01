@@ -24,13 +24,7 @@
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s;
   animation: assistant-pulse 3s infinite;
 }
-.assistant-launcher:hover {
-  transform: scale(1.06);
-  box-shadow:
-    0 0 35px 0 rgba(255, 91, 34, 0.8),
-    0 12px 35px rgba(0, 0, 0, 0.6),
-    inset 0 2px 2px rgba(255, 255, 255, 0.8);
-}
+
 @keyframes assistant-pulse {
   0%, 100% {
     box-shadow: 0 0 25px -2px rgba(255, 91, 34, 0.55), 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 2px 2px rgba(255, 255, 255, 0.6);
@@ -104,11 +98,13 @@
   color: inherit;
   border: 1px solid transparent;
   background: transparent;
-  transition: all 0.2s;
+  transition:
+    background-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
-.assistant-icon:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
+
 .assistant-log {
   display: flex;
   flex: 1 1 auto;
@@ -154,7 +150,11 @@
   padding: 0.45rem 0.75rem;
   min-height: 34px;
   font-size: 0.85rem;
-  transition: all 0.2s;
+  transition:
+    background-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 .assistant-route {
@@ -163,13 +163,7 @@
   gap: 0.35rem;
   margin-top: 0.6rem;
 }
-.assistant-route:hover,
-.assistant-suggestions button:hover {
-  background: rgba(255, 91, 34, 0.22);
-  border-color: rgba(255, 91, 34, 0.8);
-  color: #ffffff;
-  transform: translateY(-1px);
-}
+
 .assistant-suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -197,7 +191,11 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #fff;
   height: 42px;
-  transition: all 0.2s;
+  transition:
+    background-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 .assistant-compose input:focus {
   border-color: #ff5b22;
@@ -211,13 +209,13 @@
   border-radius: 50%;
   width: 42px;
   height: 42px;
-  transition: all 0.2s;
+  transition:
+    background-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
-.assistant-send:hover:not(:disabled) {
-  background: linear-gradient(135deg, #ff8c4e, #ff6c35);
-  box-shadow: 0 0 25px rgba(255, 91, 34, 0.7);
-  transform: scale(1.05);
-}
+
 .assistant-send:disabled {
   opacity: 0.5;
   cursor: default;
@@ -232,9 +230,7 @@
   justify-content: center;
   transition: background 0.2s;
 }
-.assistant-camera:hover {
-  background: #534556;
-}
+
 .assistant-loading-indicator {
   display: flex;
   align-items: center;
@@ -265,4 +261,32 @@
 }
 .assistant-bubble p {
   white-space: pre-wrap;
+}
+
+/* :hover solo con puntero fino: en pantallas táctiles el hover se queda pegado tras tocar. */
+@media (hover: hover) and (pointer: fine) {
+  .assistant-launcher:hover {
+  transform: scale(1.06);
+  box-shadow:
+    0 0 35px 0 rgba(255, 91, 34, 0.8),
+    0 12px 35px rgba(0, 0, 0, 0.6),
+    inset 0 2px 2px rgba(255, 255, 255, 0.8);
+}
+  .assistant-icon:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+  .assistant-route:hover, .assistant-suggestions button:hover {
+  background: rgba(255, 91, 34, 0.22);
+  border-color: rgba(255, 91, 34, 0.8);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+  .assistant-send:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ff8c4e, #ff6c35);
+  box-shadow: 0 0 25px rgba(255, 91, 34, 0.7);
+  transform: scale(1.05);
+}
+  .assistant-camera:hover {
+  background: #534556;
+}
 }

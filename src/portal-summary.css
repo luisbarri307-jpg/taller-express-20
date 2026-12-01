@@ -174,9 +174,6 @@
   height: 21px;
   color: var(--garage-accent);
 }
-.garage-actions > :is(a, button):hover {
-  border-color: #ff9c6280;
-}
 .garage-actions > :is(a, button):focus-visible {
   outline: 2px solid var(--garage-accent);
   outline-offset: 2px;
@@ -200,5 +197,12 @@
   }
   .garage-actions > :is(a, button):active {
     transform: none;
+  }
+}
+
+/* :hover solo con puntero fino: en pantallas táctiles el hover se queda pegado tras tocar. */
+@media (hover: hover) and (pointer: fine) {
+  .garage-actions > :is(a, button):hover {
+    border-color: #ff9c6280;
   }
 }

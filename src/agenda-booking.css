@@ -78,9 +78,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.booking-layout .calendar-day:hover {
-  background: #ffffff20;
-}
+
 .booking-layout .calendar-day[aria-pressed="true"],
 .booking-times button[aria-pressed="true"],
 .booking-primary {
@@ -202,4 +200,11 @@
   .booking-layout {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* :hover solo con puntero fino: en pantallas táctiles el hover se queda pegado tras tocar. */
+@media (hover: hover) and (pointer: fine) {
+  .booking-layout .calendar-day:hover {
+  background: #ffffff20;
+}
 }

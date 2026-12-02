@@ -37,8 +37,11 @@
   gap: var(--s-6, 24px);
   align-items: start;
 }
+.scan-picker {
+  display: grid;
+  gap: var(--s-2, 8px);
+}
 .scan-drop {
-  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
@@ -46,14 +49,6 @@
   border-radius: var(--r-md, 12px);
   border: 1.5px dashed var(--c-line-strong, rgba(240, 242, 245, 0.18));
   background: var(--c-bg-raised, #121419);
-  cursor: pointer;
-  transition:
-    border-color var(--dur-2, 220ms),
-    background-color var(--dur-2, 220ms);
-}
-.scan-drop:focus-within {
-  border-color: var(--c-accent, #ff6b1a);
-  background: rgba(255, 107, 26, 0.05);
 }
 .scan-drop.has-photo {
   border-style: solid;
@@ -63,12 +58,6 @@
   height: 100%;
   object-fit: cover;
 }
-.scan-drop input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
 .scan-empty {
   display: grid;
   justify-items: center;
@@ -76,13 +65,6 @@
   padding: var(--s-4, 16px);
   text-align: center;
   color: var(--c-text-2, #b4b9c2);
-}
-.scan-empty svg {
-  color: var(--c-accent, #ff6b1a);
-}
-.scan-empty strong {
-  color: var(--c-text, #f0f2f5);
-  font-size: var(--fs-md, 16px);
 }
 .scan-empty small {
   font-size: var(--fs-xs, 12px);

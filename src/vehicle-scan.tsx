@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { AlertTriangle, Camera, CheckCircle2, RotateCcw, ScanLine } from "lucide-react";
+import { AlertTriangle, Camera, CheckCircle2, ImagePlus, ScanLine } from "lucide-react";
 import { shrinkPhoto } from "./photo-utils";
 import { vehiclePreview } from "./vehicle-preview.mjs";
 import "./vehicle-scan.css";
@@ -28,6 +28,7 @@ export const BODY_LABELS: Record<string, string> = {
 };
 
 const CONFIDENT = 0.6;
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /**
  * Registro con foto (AI Scan): analiza la foto con IA, sugiere marca y modelo y
@@ -35,9 +36,11 @@ const CONFIDENT = 0.6;
  * Escribe la carrocería y el color en campos ocultos `scan_body` y `scan_color`
  * que el formulario guarda junto al vehículo.
  */
-export function VehicleScan() {
+export function VehicleScan({ disabled }: { disabled: boolean }) {
   const root = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const analysisId = useRef(0);
   const [photo, setPhoto] = useState("");
   const [state, setState] = useState<"idle" | "analyzing" | "done" | "error">("idle");
   const [error, setError] = useState("");
@@ -48,6 +51,7 @@ export function VehicleScan() {
   useEffect(() => {
     const form = root.current?.closest("form");
     const clear = () => {
+      analysisId.current++;
       // En campos ocultos reset() no borra el valor asignado: se limpian a mano.
       for (const name of ["scan_body", "scan_color"]) {
         const field = form?.elements.namedItem(name);
@@ -60,7 +64,10 @@ export function VehicleScan() {
       setError("");
     };
     form?.addEventListener("reset", clear);
-    return () => form?.removeEventListener("reset", clear);
+    return () => {
+      analysisId.current++;
+      form?.removeEventListener("reset", clear);
+    };
   }, []);
 
   function fill(result: Scan, withNames: boolean) {
@@ -79,19 +86,29 @@ export function VehicleScan() {
   }
 
   async function analyze(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 15_000_000) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file || disabled || state === "analyzing") return;
+    const id = ++analysisId.current;
+    const fields = root.current?.closest("form")?.elements;
+    for (const name of ["scan_body", "scan_color"]) {
+      const field = fields?.namedItem(name);
+      if (field instanceof HTMLInputElement) field.value = "";
+    }
+    setPhoto("");
+    setScan(null);
+    setAccepted(false);
+    setError("");
+    if (!PHOTO_TYPES.includes(file.type) || !file.size || file.size > 15_000_000) {
       setError("Elige una foto JPG, PNG o WebP de hasta 15 MB.");
       setState("error");
       return;
     }
-    setError("");
-    setScan(null);
-    setAccepted(false);
     setState("analyzing");
     try {
       const image = await shrinkPhoto(file, 1024, 0.82);
+      if (id !== analysisId.current) return;
       setPhoto(image);
       const res = await fetch("/api/vehicle-scan", {
         method: "POST",
@@ -100,6 +117,7 @@ export function VehicleScan() {
         body: JSON.stringify({ imageBase64: image }),
       });
       const json = await res.json().catch(() => ({}));
+      if (id !== analysisId.current) return;
       if (!res.ok || !json.ok) throw new Error(json.error || "No pudimos analizar la foto.");
       const result = json.data as Scan;
       setScan(result);
@@ -108,13 +126,12 @@ export function VehicleScan() {
       if (!result.is_vehicle) setPhoto("");
       else if (result.confidence >= CONFIDENT) fill(result, true);
     } catch (failure) {
+      if (id !== analysisId.current) return;
       setError(
         (failure as Error).message +
           " Puedes escribir marca y modelo a mano: el 3D se genera igual.",
       );
       setState("error");
-    } finally {
-      event.target.value = "";
     }
   }
 
@@ -143,26 +160,25 @@ export function VehicleScan() {
       </div>
 
       <div className="scan-body">
-        <label className={"scan-drop" + (photo ? " has-photo" : "")}>
-          {photo ? (
-            <img src={photo} alt="Foto de tu auto para el análisis" />
-          ) : (
-            <span className="scan-empty">
-              <Camera size={28} aria-hidden="true" />
-              <strong>Elegir o tomar foto</strong>
-              <small>Que se vea el auto completo, de frente o de lado.</small>
-            </span>
-          )}
-          <input
-            ref={input}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            capture="environment"
-            onChange={analyze}
-            disabled={state === "analyzing"}
-            aria-describedby="scan-status"
-          />
-        </label>
+        <div className="scan-picker">
+          <div className={"scan-drop" + (photo ? " has-photo" : "")}>
+            {photo ? (
+              <img src={photo} alt="Foto de tu auto para el análisis" />
+            ) : (
+              <span className="scan-empty">
+                <small>Que se vea el auto completo, de frente o de lado.</small>
+              </span>
+            )}
+          </div>
+          <button type="button" className="outline" disabled={disabled || state === "analyzing"} onClick={() => gallery.current?.click()}>
+            <ImagePlus size={16} aria-hidden="true" /> Elegir de galería
+          </button>
+          <button type="button" className="outline" disabled={disabled || state === "analyzing"} onClick={() => camera.current?.click()}>
+            <Camera size={16} aria-hidden="true" /> Tomar foto
+          </button>
+          <input ref={gallery} type="file" accept={PHOTO_TYPES.join(",")} hidden onChange={analyze} />
+          <input ref={camera} type="file" accept={PHOTO_TYPES.join(",")} capture="environment" hidden onChange={analyze} />
+        </div>
 
         <div className="scan-result" id="scan-status" role="status" aria-live="polite">
           {state === "idle" && (
@@ -219,11 +235,8 @@ export function VehicleScan() {
                     <AlertTriangle size={16} aria-hidden="true" /> No estamos seguros
                     {scan.notes ? ": " + scan.notes : "."}
                   </p>
-                  <button type="button" className="outline btn-sm" onClick={() => fill(scan, false)}>
+                  <button type="button" className="outline btn-sm" disabled={disabled} onClick={() => fill(scan, false)}>
                     Usar carrocería y color
-                  </button>
-                  <button type="button" className="text-button" onClick={() => input.current?.click()}>
-                    <RotateCcw size={14} aria-hidden="true" /> Probar otra foto
                   </button>
                 </div>
               )}

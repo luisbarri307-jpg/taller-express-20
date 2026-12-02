@@ -13,6 +13,6 @@ alter table public.vehicles
   add constraint vehicle_color_hex
     check (color is null or color ~ '^#[0-9a-f]{6}$');
 
--- Las políticas RLS existentes de vehicles (lectura del dueño, del
--- administrador y del trabajador asignado; inserción solo del cliente dueño)
--- cubren las columnas nuevas; no se agregan permisos.
+-- Limita el permiso a los campos de apariencia. RLS sigue exigiendo
+-- que el cliente solo pueda registrar vehículos propios.
+grant insert (body_type, color) on public.vehicles to authenticated;

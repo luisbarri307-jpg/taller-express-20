@@ -194,23 +194,30 @@ test("un cliente autenticado recibe una denegación del panel administrativo", a
 test("el registro de vehículos valida la placa y aplica los permisos de los tres perfiles", async (t) => {
   let role = "cliente";
   let inserts = 0;
+  const appearance = { body_type: "sedan", color: "#345678" };
   t.mock.method(globalThis, "fetch", async (url, options) => {
     if (url.endsWith("/auth/v1/user")) return Response.json({ id: "fixture" });
     if (url.includes("/profiles?")) return Response.json([{ id: "fixture", role }]);
     assert.match(url, /\/vehicles$/);
-    assert.deepEqual(JSON.parse(options.body), { make: "Nissan", model: "Versa", plate: "ABC123" });
+    assert.deepEqual(JSON.parse(options.body), {
+      make: "Nissan",
+      model: "Versa",
+      plate: "ABC123",
+      ...(inserts === 1 ? appearance : {}),
+    });
     inserts++;
-    return inserts === 1 ? Response.json([{ id: "vehicle" }]) : Response.json({ code: "23505" }, { status: 409 });
+    return inserts <= 2 ? Response.json([{ id: "vehicle" }]) : Response.json({ code: "23505" }, { status: 409 });
   });
   const payload = { make: "Nissan", model: "Versa", plate: "abc-123" };
   const submit = (data) => call("vehicles", data, "fixture.jwt");
   assert.equal((await submit({ ...payload, plate: "123456" })).status, 400);
   assert.equal((await submit(payload)).status, 200);
+  assert.equal((await submit({ ...payload, scan_body: "sedan", scan_color: "#345678" })).status, 200);
   assert.equal((await submit(payload)).result.code, "duplicate_plate");
   for (role of ["trabajador", "administrador"]) {
     assert.equal((await submit(payload)).status, 403);
   }
-  assert.equal(inserts, 2);
+  assert.equal(inserts, 3);
 });
 test("los tres roles entran solo en su apartado; cruce de roles revoca sesión nueva", async (t) => {
   const original = globalThis.fetch;

@@ -2742,7 +2742,7 @@ function Portal({
                   tabIndex={-1}
                   onSubmit={(e) => save(e, "vehicles")}
                 >
-                  <VehicleScan />
+                  <VehicleScan disabled={busy} />
                   <VehicleCatalog selectable />
                   <label>
                     Marca

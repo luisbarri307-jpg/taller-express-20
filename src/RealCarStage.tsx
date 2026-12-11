@@ -1,3 +1,4 @@
+import { preservePageScroll } from "./viewer-scroll.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Boxes, Info, RotateCcw, Wrench } from "lucide-react";
 import { explodeSpecFor, type RealModel } from "./real-models.mjs";
@@ -92,6 +93,7 @@ export default function RealCarStage({
       const camera = new T.PerspectiveCamera(32, 1, 0.05, 100);
       camera.position.set(5, 2.2, 5.4);
       const controls = new OrbitControls(camera, renderer.domElement);
+      const releasePageScroll = preservePageScroll(renderer.domElement);
       controls.enablePan = false;
       controls.enableDamping = true;
       controls.minDistance = 3;
@@ -135,6 +137,7 @@ export default function RealCarStage({
       cleanup = () => {
         cancelAnimationFrame(frame);
         observer.disconnect();
+        releasePageScroll();
         controls.dispose();
         scene.traverse((o) => {
           const mesh = o as InstanceType<typeof T.Mesh>;

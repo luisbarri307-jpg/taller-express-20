@@ -252,18 +252,16 @@ function App() {
     const h = () => {
       setHash(location.hash);
       setMenu(false);
-      window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", h);
     return () => window.removeEventListener("hashchange", h);
   }, []);
-  useEffect(() => {
-    if (
-      ["#explorar", "#como-funciona", "#plataforma", "#preguntas", "#accesos"].includes(hash)
-    )
-      requestAnimationFrame(() =>
-        document.getElementById(hash.slice(1))?.scrollIntoView(),
-      );
+  useLayoutEffect(() => {
+    // A single scroll after React renders the destination; never jump to the
+    // top first when navigating to a section lower down the home page.
+    const target = document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [hash]);
   const isAccess = hash.startsWith("#acceso/"),
     isPortal = hash === "#mi-taller" || hash.startsWith("#mi-taller/");

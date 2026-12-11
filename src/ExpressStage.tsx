@@ -1,3 +1,4 @@
+import { preservePageScroll } from "./viewer-scroll.mjs";
 import { useEffect, useRef, type RefObject } from "react";
 import {
   EXPLODE_PLAN,
@@ -98,7 +99,7 @@ export default function ExpressStage({
       renderer.shadowMap.enabled = false;
       renderer.domElement.setAttribute(
         "aria-label",
-        "Vehículo 3D de referencia. Arrastra para girar 360°, rueda o pellizco para acercar. Con el visor enfocado usa las flechas e Inicio para restablecer.",
+        "Vehículo 3D de referencia. Arrastra para girar 360°, Ctrl + rueda o pellizco para acercar. Con el visor enfocado usa las flechas e Inicio para restablecer.",
       );
       renderer.domElement.setAttribute("role", "img");
       renderer.domElement.tabIndex = 0;
@@ -108,6 +109,7 @@ export default function ExpressStage({
       const camera = new T.PerspectiveCamera(32, 1, 0.1, 100);
       camera.position.set(HOME.x, HOME.y, HOME.z);
       const controls = new OrbitControls(camera, renderer.domElement);
+      const releasePageScroll = preservePageScroll(renderer.domElement);
       controls.target.set(0, 0.6, 0);
       controls.enablePan = false;
       controls.enableDamping = true;
@@ -270,6 +272,7 @@ export default function ExpressStage({
         document.removeEventListener("visibilitychange", visibility);
         renderer.domElement.removeEventListener("webglcontextlost", contextLost);
         renderer.domElement.removeEventListener("keydown", keyboard);
+        releasePageScroll();
         controls.dispose();
         release(scene);
         env.dispose();

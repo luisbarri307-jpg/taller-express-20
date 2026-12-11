@@ -335,6 +335,7 @@ export function ExpressExplorer({ signedIn }: { signedIn: boolean }) {
             Toca un sistema para verlo en el auto. Usa el botón de la derecha
             para agregarlo a tu solicitud.
           </p>
+          <p className="muted">Desliza hacia arriba o abajo para recorrer la página. Gira el auto arrastrando horizontalmente; acerca con Ctrl + rueda o con dos dedos.</p>
           <ul className="express-list" aria-labelledby="express-list-title">
             {EXPLORER_SYSTEMS.map((s) => {
               const Icon = ICONS[s.id] || Cog;

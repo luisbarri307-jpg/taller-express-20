@@ -1,3 +1,4 @@
+import { preservePageScroll } from "./viewer-scroll.mjs";
 import type { vehiclePreview } from "./vehicle-preview.mjs";
 import { buildVehicle, DEFAULT_PAINT } from "./build-vehicle";
 import { useEffect, useRef, useState } from "react";
@@ -133,6 +134,7 @@ export default function CarStage({
       const camera = new T.PerspectiveCamera(35, 1, 0.1, 100);
       camera.position.set(4.3, 2.5, 4.3);
       const controls = new OrbitControls(camera, renderer.domElement);
+      const releasePageScroll = preservePageScroll(renderer.domElement);
       controls.target.set(0, 0.7, 0);
       controls.enablePan = false;
       controls.enableZoom = true;
@@ -285,6 +287,7 @@ export default function CarStage({
           "webglcontextlost",
           contextLost,
         );
+        releasePageScroll();
         controls.dispose();
         renderer.domElement.removeEventListener("keydown", key);
         release(scene);
@@ -578,7 +581,7 @@ export default function CarStage({
       )}
       <div className="stage-controls">
         <span>
-          <Move3D size={15} /> Arrastra para girar · pellizca para acercar
+          <Move3D size={15} /> Arrastra horizontalmente para girar · Ctrl + rueda o pellizco para acercar
         </span>
         <button
           aria-label="Restablecer vista del vehículo"

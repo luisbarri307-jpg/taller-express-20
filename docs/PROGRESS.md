@@ -195,3 +195,11 @@ Por cada tarea registrar: fecha, fase, objetivo, archivos modificados, migracion
 - **Pruebas:** 94/94 (2 nuevas de AI Scan; catálogo y licencias actualizados) y compilación correctas. Componente `RealCarStage` verificado en navegador con Corolla, Civic Type R, Jetta Sportline, Hilux, Lancer Evo III y Model 3.
 - **Sin verificar:** el portal con sesión real (requiere cuenta de Supabase) y una llamada real de AI Scan (de pago; no autorizada).
 - **Siguiente:** publicar cuando el propietario lo autorice.
+
+## 13 de diciembre de 2026 · Recepción y operación
+
+- La portada y los paneles comparten estilos en `src/express-ui.css`. El registro fotográfico de `src/vehicle-scan.tsx` pide aplicar los datos antes de llenar el formulario. Los visores ExpressStage y RealCarStage permiten ajustar la separación de piezas.
+- El cliente analiza una descripción en Mis servicios. El equipo puede repetir la consulta en la ficha. La orientación no se guarda ni se publica como diagnóstico confirmado.
+- `lib/workshop.mjs` comprueba sesión, perfil y límite por usuario. `/api/triage` recibe síntomas y modelo. `/api/quote-parts` solo admite administración y envía a Gemini el servicio y hasta 80 nombres de piezas. La respuesta solo puede seleccionar posiciones del catálogo. El servidor local carga las variables del entorno antes de inicializar la API.
+- En Operación, las reglas de `src/automation.mjs` y la interfaz de `src/operations-tools.tsx` calculan importes en centavos, sugieren horarios durante 60 días en hora de Ciudad de México y generan informes y listas CSV. El taller revisa cada precio. La cotización nace pendiente, sin compras, reservas de piezas ni cobros automáticos.
+- Pruebas de lógica y permisos en `tests/automation.test.mjs` y `tests/triage.test.mjs`. Se usaron datos de ejemplo, sesiones simuladas y respuestas de IA controladas para la revisión de interfaz. Pendiente validar una sesión real con Gemini en el entorno publicado. El catálogo conserva las restricciones de licencia registradas.

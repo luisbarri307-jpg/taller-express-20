@@ -26,7 +26,7 @@ import {
 export type StageLook = {
   selection: string[];
   focus: string | null;
-  exploded: boolean;
+  level: number;
   xray: boolean;
   paint: string;
   reducedMotion: boolean;
@@ -502,14 +502,16 @@ export default function ExpressStage({
       };
 
       let previous: StageLook | null = null;
+      let motion=0;
       const update = (state: StageLook) => {
         applyLook(state);
         if (state.reducedMotion) autoRotate = false;
-        if (!previous && state.exploded) applyExplode(1);
-        if (previous && previous.exploded !== state.exploded) {
+        if (!previous && state.level) applyExplode(state.level/100);
+        if (previous && previous.level !== state.level) {
           const from = explodeProgress;
-          const to = state.exploded ? 1 : 0;
-          tween(1300 * Math.abs(to - from), (t) => applyExplode(from + (to - from) * t));
+          const to = state.level/100;
+          const turn=++motion;
+          tween(1300 * Math.abs(to - from), (t) => {if(turn===motion) applyExplode(from + (to - from) * t)});
         }
         if (previous && previous.focus !== state.focus) {
           autoRotate = false;

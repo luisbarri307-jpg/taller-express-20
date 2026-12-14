@@ -259,6 +259,7 @@ export const portalAssistant = {
     subtitle: "Tus vehículos y servicios",
     questions: [
       "¿Cómo solicito un servicio?",
+      "¿Cómo analizar síntomas?",
       "¿Cómo van mis servicios?",
       "¿Cómo contacto al taller?",
     ],
@@ -297,6 +298,12 @@ export function answerPortal(question, profile, records, states, loading) {
     return {
       text: "Si estás conduciendo, detente en un lugar seguro en cuanto puedas. Apaga el motor y pide ayuda. Si hay humo o combustible, aléjate del vehículo.",
     };
+  if(customer && /(?:foto|imagen|camara).*(?:auto|carro|registro|vehiculo)|(?:identific|reconoc|registr).*foto/.test(text))
+    return {text:"En Mis vehículos, elige una foto donde se vea el auto completo. Revisa la marca, el modelo y el color antes de aplicar los datos. Puedes corregirlos a mano.",route:"vehiculos",label:"Registrar con foto"};
+  if(customer && /analizar sintomas|diagnostico (?:con ia|preliminar|asistido)|prediagnostico/.test(text))
+    return {text:"En Mis servicios, selecciona tu vehículo y describe qué notas. Pulsa Analizar síntomas para ver posibles causas y qué conviene revisar. El taller confirma el diagnóstico.",...serviceLink};
+  if(customer && /cotiza|presupuesto|cuanto cuesta|precio/.test(text))
+    return {text:"El taller revisa las piezas y la mano de obra antes de confirmar el importe. En Mensajes puedes pedir el desglose del servicio a Administración.",route:"mensajes",label:"Consultar al taller"};
   if (/mensaje|chat|escrib|contact|hablar|mandar.*foto/.test(text))
     return {
       text: customer
@@ -313,7 +320,7 @@ export function answerPortal(question, profile, records, states, loading) {
     };
   if (/\b3d\b|visor|modelo tridimensional/.test(text))
     return {
-      text: "En el Visor 3D puedes seleccionar un vehículo o abrir un servicio. Los detalles registrados con una zona se muestran sobre el modelo.",
+      text: "Selecciona un vehículo en el Visor 3D. En los modelos compatibles, pulsa Desarmar o ajusta el control de separación. Los detalles registrados con una zona se muestran sobre el modelo.",
       route: "visor",
       label: "Abrir Visor 3D",
     };
@@ -324,7 +331,7 @@ export function answerPortal(question, profile, records, states, loading) {
     )
   )
     return {
-      text: "En Mis vehículos, usa Agregar vehículo y completa marca, modelo y placa. Ahí también puedes revisar los autos que ya registraste.",
+      text: "En Mis vehículos puedes usar una foto o escribir marca y modelo. Revisa los datos y agrega la placa. Ahí también puedes revisar los autos que ya registraste.",
       route: "vehiculos",
       label: "Abrir Mis vehículos",
     };

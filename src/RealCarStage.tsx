@@ -27,7 +27,7 @@ const PAINTS = [
 
 type Api = {
   paint: (color: string) => void;
-  explode: (on: boolean) => void;
+  explode: (level: number) => void;
   highlight: (materials: string[]) => void;
   reset: () => void;
 };
@@ -59,7 +59,8 @@ export default function RealCarStage({
     return color && /^#[0-9a-f]{6}$/i.test(color) ? color : PAINTS[0][0];
   });
   const [status, setStatus] = useState("Cargando el modelo de tu auto…");
-  const [exploded, setExploded] = useState(false);
+  const [level,setLevel]=useState(0);
+  const exploded=level>0;
   const [selected, setSelected] = useState<string | null>(null);
   const items = useMemo(() => maintenanceFor(model), [model]);
   const latestPaint = useRef(paint);
@@ -243,6 +244,7 @@ export default function RealCarStage({
       let zoomOut = 1.3;
       const animate = (to: number) => {
         if (!prepared) prepare();
+        tweens.clear();
         const from = progress;
         const start = performance.now();
         const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -251,7 +253,7 @@ export default function RealCarStage({
         const view = camera.position.clone().sub(controls.target);
         const fromDistance = view.length();
         const toDistance = T.MathUtils.clamp(
-          fromDistance * (to > from ? zoomOut : 1 / zoomOut),
+          fromDistance * (1 + to * (zoomOut - 1)) / (1 + from * (zoomOut - 1)),
           controls.minDistance,
           controls.maxDistance,
         );
@@ -297,9 +299,12 @@ export default function RealCarStage({
       drawing = true;
       api.current = {
         paint: setPaint,
-        explode: (on) => animate(on ? 1 : 0),
+        explode: animate,
         highlight,
         reset: () => {
+          tweens.clear();
+          progress=0;
+          for(const m of moves) m.object.position.copy(m.rest);
           camera.position.set(5, 2.2, 5.4);
           controls.target.set(0, extent.y * 0.42, 0);
           kick(300);
@@ -342,8 +347,8 @@ export default function RealCarStage({
             aria-pressed={exploded}
             disabled={!!status}
             onClick={() => {
-              setExploded(!exploded);
-              api.current?.explode(!exploded);
+              setLevel(exploded ? 0 : 100);
+              api.current?.explode(exploded ? 0 : 1);
             }}
           >
             <Boxes size={16} aria-hidden="true" /> {exploded ? "Ensamblar" : "Desarmar"}
@@ -352,7 +357,7 @@ export default function RealCarStage({
             type="button"
             className="outline btn-sm"
             disabled={!!status}
-            onClick={() => api.current?.reset()}
+            onClick={() => {setLevel(0);setSelected(null);api.current?.highlight([]);api.current?.reset();}}
             aria-label="Restablecer vista"
           >
             <RotateCcw size={16} aria-hidden="true" />
@@ -381,6 +386,11 @@ export default function RealCarStage({
             ))}
           </div>
         </div>
+        <label className="te-range">Separación
+          <input type="range" min="0" max="100" step="5" value={level} disabled={!!status}
+            onChange={e=>{const n=Number(e.target.value);setLevel(n);api.current?.explode(n/100)}}/>
+          <output>{level}%</output>
+        </label>
         <p className="real-credit">
           Modelo «{model.label}» de{" "}
           <a href={model.source} target="_blank" rel="noreferrer">

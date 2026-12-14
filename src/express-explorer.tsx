@@ -83,7 +83,8 @@ export function ExpressExplorer({ signedIn }: { signedIn: boolean }) {
   const section = useRef<HTMLElement>(null);
   const hotspots = useRef<HTMLDivElement>(null);
   const [focus, setFocus] = useState<string | null>(null);
-  const [exploded, setExploded] = useState(false);
+  const [level,setLevel]=useState(0);
+  const exploded=level>0;
   const [xray, setXray] = useState(false);
   const [paint, setPaint] = useState<string>(PAINTS[0].value);
   const [stage, setStage] = useState<StageState>("idle");
@@ -120,8 +121,8 @@ export function ExpressExplorer({ signedIn }: { signedIn: boolean }) {
   }, [saveData]);
 
   const look: StageLook = useMemo(
-    () => ({ selection, focus, exploded, xray, paint, reducedMotion }),
-    [selection, focus, exploded, xray, paint, reducedMotion],
+    () => ({ selection, focus, level, xray, paint, reducedMotion }),
+    [selection, focus, level, xray, paint, reducedMotion],
   );
   const focused = focus ? systemById(focus) : undefined;
   const showStage = wanted && stage !== "unsupported";
@@ -244,7 +245,7 @@ export function ExpressExplorer({ signedIn }: { signedIn: boolean }) {
               type="button"
               aria-pressed={exploded}
               disabled={stage !== "ready"}
-              onClick={() => setExploded((v) => !v)}
+              onClick={() => setLevel(exploded?0:100)}
             >
               <Boxes size={16} /> {exploded ? "Ensamblar" : "Despiece"}
             </button>
@@ -261,7 +262,7 @@ export function ExpressExplorer({ signedIn }: { signedIn: boolean }) {
               disabled={stage !== "ready"}
               onClick={() => {
                 setFocus(null);
-                setExploded(false);
+                setLevel(0);
                 setXray(false);
                 setResetSignal((n) => n + 1);
               }}
@@ -284,6 +285,10 @@ export function ExpressExplorer({ signedIn }: { signedIn: boolean }) {
                 </label>
               ))}
             </fieldset>
+            {exploded && <label className="te-range">Separación
+              <input type="range" min="0" max="100" step="5" value={level} onChange={e=>setLevel(Number(e.target.value))}/>
+              <output>{level}%</output>
+            </label>}
           </div>
 
           {focused && (

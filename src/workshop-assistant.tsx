@@ -165,6 +165,12 @@ export function WorkshopAssistant({
       event.target.value = "";
       return;
     }
+    if (loadingAi || !file.size || file.size>15000000) {
+      setInputError("Espera a que termine la consulta y elige una foto de hasta 15 MB.");
+      event.target.value="";
+      return;
+    }
+    setLoadingAi(true);
     setInputError("");
     // Se reduce a 1280 px en JPEG antes de enviarla: menos datos y menos espera.
     void shrinkPhoto(file)
@@ -175,13 +181,13 @@ export function WorkshopAssistant({
         ]);
         return askGemini("Describe lo que se ve en esta foto del vehículo.", base64);
       })
-      .catch(() => setInputError("No se pudo leer esa foto. Prueba con otra."));
+      .catch(() => {setLoadingAi(false);setInputError("No se pudo leer esa foto. Prueba con otra.")});
     event.target.value = "";
   }
 
   function send(value: string) {
     const question = value.trim();
-    if (!question) return;
+    if (!question || loadingAi) return;
     if (question.length > 1000 || invalidText.test(value)) {
       setInputError(
         "Revisa la pregunta. Usa texto de hasta 1000 caracteres sin signos de etiqueta.",
@@ -191,6 +197,7 @@ export function WorkshopAssistant({
     setInputError("");
     const reply = answer(question, agendaContext);
     const isGenericFallback =
+      !/sin frenos|no (le )?frena\b|sale humo|huele a gasolina|pierde combustible|humo del motor/i.test(question) &&
       !reply.route &&
       !reply.review &&
       !reply.live;
@@ -314,6 +321,7 @@ export function WorkshopAssistant({
             <div>
               <h2 id="assistant-title">Asistente del taller</h2>
               <p>{subtitle}</p>
+              <small>Gemini puede analizar tus consultas y fotos. Omite datos sensibles.</small>
             </div>
             <button
               ref={close}
@@ -345,6 +353,7 @@ export function WorkshopAssistant({
                     {message.user ? "Tú" : "Asistente"}
                   </span>
                   <p>{message.text}</p>
+                  {message.model && !reviewActions && <button type="button" className="assistant-route" onClick={()=>{go("solicitudes");dismiss()}}>Ver servicios <ArrowUpRight size={15}/></button>}
                   {message.model && (
                     <p className="assistant-ai-meta">
                       <Sparkles size={12} aria-hidden="true" /> Respuesta con IA

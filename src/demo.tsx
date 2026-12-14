@@ -57,6 +57,8 @@ import "./style.css";
 import "./operation-workspace.css";
 import "./interior-depth.css";
 import "./premium.css";
+import { QuoteBuilder, FindSlot, Replenishment, PeriodReport } from "./operations-tools";
+import "./express-ui.css";
 import { parseStoredData, validateOperationFields } from "./storage.mjs";
 import { addEntryParents } from "./back-navigation.mjs";
 import { normalizePlate, validatePlate } from "./validation.mjs";
@@ -345,7 +347,7 @@ function App({ operation }: { operation?: Operations }) {
     open("cita");
   }
   function openQuote(orderId = "") {
-    setQuoteOrder(orderId);
+    setQuoteOrder(orderId || quoteableOrders[0]?.id || "");
     open("cotizacion");
   }
   const vehiclesById = useMemo(
@@ -402,6 +404,14 @@ function App({ operation }: { operation?: Operations }) {
   const periodLedger = data.ledger.filter((x) => x.date.startsWith(month));
   const balance = totals(periodLedger);
   async function saveChanges(next: State) {
+    if (next.inventory !== data.inventory) {
+      const levels = new Map(data.inventory.map(i=>[i.id,i]));
+      for (const item of next.inventory) {
+        const old=levels.get(item.id);
+        if(item.stock<item.min && (!old || old.stock>=old.min))
+          next={...next,notifications:notify(next,item.sku+" · "+item.name+" por debajo del mínimo. Revisa la lista de compra.")};
+      }
+    }
     parseStoredData(JSON.stringify(next));
     validateOperationFields(next, data);
     if (remote) {
@@ -1937,6 +1947,7 @@ function App({ operation }: { operation?: Operations }) {
                 <SearchField query={query} setQuery={setQuery} />
                 <span>{low.length} por debajo del mínimo</span>
               </div>
+              <Replenishment data={data}/>
               <section className="panel inventory-list">
                 {data.inventory
                   .filter((p) => search(`${p.name} ${p.sku}`))
@@ -2117,6 +2128,7 @@ function App({ operation }: { operation?: Operations }) {
                   <Download size={16} /> Exportar copia
                 </button>
               </div>
+              <PeriodReport month={month} data={data}/>
               <section className="metrics-strip finance">
                 <Metric
                   title="Ingresos cobrados"
@@ -2660,6 +2672,7 @@ function App({ operation }: { operation?: Operations }) {
                   <option>Bahía 02</option>
                 </select>
               </label>
+              <FindSlot data={data}/>
               <label>
                 Motivo
                 <input name="service" required maxLength={120} />
@@ -2710,7 +2723,7 @@ function App({ operation }: { operation?: Operations }) {
             <>
               <label>
                 Orden
-                <select name="order" required defaultValue={quoteOrder}>
+                <select name="order" required value={quoteOrder} onChange={e=>setQuoteOrder(e.target.value)}>
                   <option value="">Selecciona una orden</option>
                   {quoteableOrders.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -2719,7 +2732,8 @@ function App({ operation }: { operation?: Operations }) {
                   ))}
                 </select>
               </label>
-              <label>
+              <QuoteBuilder key={quoteOrder} id={quoteOrder} data={data} live={live}/>
+              <label key={"concept-"+quoteOrder}>
                 Desglose / concepto
                 <textarea
                   name="concept"
@@ -2728,7 +2742,7 @@ function App({ operation }: { operation?: Operations }) {
                   maxLength={live ? 180 : 1000}
                 />
               </label>
-              <label>
+              <label key={"amount-"+quoteOrder}>
                 Total en MXN
                 <input
                   type="number"

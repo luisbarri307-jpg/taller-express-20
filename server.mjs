@@ -1,3 +1,4 @@
+import "dotenv/config";
 import http from "node:http";
 import {readFile,stat} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";

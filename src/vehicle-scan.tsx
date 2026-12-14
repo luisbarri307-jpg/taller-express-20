@@ -124,7 +124,7 @@ export function VehicleScan({ disabled }: { disabled: boolean }) {
       setState("done");
       // Solo se aceptan fotos de autos: si no lo es, se descarta la imagen.
       if (!result.is_vehicle) setPhoto("");
-      else if (result.confidence >= CONFIDENT) fill(result, true);
+      
     } catch (failure) {
       if (id !== analysisId.current) return;
       setError(
@@ -151,9 +151,9 @@ export function VehicleScan({ disabled }: { disabled: boolean }) {
         <span className="scan-badge">
           <ScanLine size={16} aria-hidden="true" /> Registro con foto
         </span>
-        <h3>Sube una foto y generamos tu auto en 3D</h3>
+        <h3>Identifica tu auto con una foto</h3>
         <p className="muted">
-          La IA identifica marca, modelo, carrocería y color. Tú revisas los
+          Gemini analiza la imagen y sugiere marca, modelo, carrocería y color. Tú revisas los
           datos antes de guardar. La foto solo se usa para este análisis y no
           se guarda.
         </p>
@@ -231,10 +231,9 @@ export function VehicleScan({ disabled }: { disabled: boolean }) {
                 </p>
               ) : (
                 <div className="scan-confirm">
-                  <p className="scan-warning">
-                    <AlertTriangle size={16} aria-hidden="true" /> No estamos seguros
-                    {scan.notes ? ": " + scan.notes : "."}
-                  </p>
+                  {scan.confidence < CONFIDENT && <p className="scan-warning"><AlertTriangle size={16}/> Identificación incierta. Verifica la marca y el modelo.</p>}
+                  {scan.notes && <p>{scan.notes}</p>}
+                  {scan.make && scan.model && <button type="button" className="primary btn-sm" disabled={disabled} onClick={()=>fill(scan,true)}>Aplicar datos y ver en 3D</button>}
                   <button type="button" className="outline btn-sm" disabled={disabled} onClick={() => fill(scan, false)}>
                     Usar carrocería y color
                   </button>
@@ -250,7 +249,7 @@ export function VehicleScan({ disabled }: { disabled: boolean }) {
           <div className="scan-viewport">
             <Suspense fallback={<p className="muted">Preparando tu auto en 3D…</p>}>
               {preview.kind === "real" && preview.model ? (
-                <RealCarStage model={preview.model} vehicleKey={"scan-preview"} color={scan.color_hex} />
+                <RealCarStage model={preview.model} vehicleKey={"scan-preview-"+scan.color_hex} color={scan.color_hex} />
               ) : (
                 <CarStage key={scan.body_type + scan.color_hex} preview={preview} color={scan.color_hex} />
               )}

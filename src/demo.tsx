@@ -70,6 +70,7 @@ type State = Omit<DemoState, "orders"> & {
   settings?: { name: string; contact: string };
 };
 type Operations = {
+  scope: string;
   data: State;
   revision: number;
   requests: {
@@ -151,6 +152,7 @@ function stageTone(stage: string) {
 }
 const pendingOperations = inFlightRequests();
 function operationRequest(input?: {
+  scope: string;
   revision: number;
   data: State;
 }): Promise<Operations> {
@@ -159,6 +161,7 @@ function operationRequest(input?: {
   return fetchOperations(input).finally(() => pendingOperations.clear());
 }
 async function fetchOperations(input?: {
+  scope: string;
   revision: number;
   data: State;
 }): Promise<Operations> {
@@ -417,6 +420,7 @@ function App({ operation }: { operation?: Operations }) {
     if (remote) {
       writeVersion.current++;
       const updated = await operationRequest({
+        scope: remote.scope,
         revision: remote.revision,
         data: next,
       });
@@ -433,6 +437,10 @@ function App({ operation }: { operation?: Operations }) {
     if (!quiet) setSaving(true);
     try {
       const updated = await operationRequest();
+      if (updated.scope !== remote?.scope) {
+        location.reload();
+        return;
+      }
       if (busy.current || writeVersion.current !== version) return;
       setRemote(updated);
       setData(updated.data);

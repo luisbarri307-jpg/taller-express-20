@@ -1,3 +1,4 @@
+import { WorkshopManager, RegistrationLink, RegistrationNotice, type Workshop } from "./workshops";
 import { vehiclePreview } from "./vehicle-preview.mjs";
 import { ServiceCustomer } from "./service-customer";
 import { PlateField } from "./plate-field";
@@ -93,6 +94,7 @@ const PortalAssistant = lazy(() =>
 );
 type Role = "cliente" | "trabajador" | "administrador";
 type Profile = {
+  workshop?: Workshop;
   id: string;
   full_name: string;
   role: Role;
@@ -183,6 +185,7 @@ const roleIntro = {
   },
 };
 const pendingGets = inFlightRequests();
+let activeProfile = "";
 function api(path: string, data?: unknown): ReturnType<typeof callApi> {
   if (data === undefined) return pendingGets.get(path, () => callApi(path));
   return callApi(path, data).finally(() => pendingGets.clear());
@@ -193,7 +196,10 @@ async function callApi(path: string, data?: unknown) {
     const r = await fetch("/api/" + path, {
       method: data ? "POST" : "GET",
       credentials: "same-origin",
-      headers: data ? { "Content-Type": "application/json" } : {},
+      headers: {
+        ...(data ? { "Content-Type": "application/json" } : {}),
+        ...(activeProfile && path !== "session" ? { "X-TE-Profile": activeProfile } : {}),
+      },
       body: data ? JSON.stringify(data) : undefined,
       signal: deadline,
     });
@@ -236,6 +242,7 @@ function App() {
     return api("session")
       .then((x) => {
         if (sessionRevision.current !== revision) return;
+        activeProfile = x.profile?.id || "";
         setProfile(x.profile);
         setSessionError("");
       })
@@ -354,6 +361,7 @@ function App() {
           onLogin={async () => {
             await refresh();
             if (emailTarget) location.assign(emailTarget);
+            else if (new URLSearchParams(location.search).has("taller")) location.replace("/#mi-taller");
             else location.hash = "mi-taller";
           }}
         />
@@ -368,6 +376,7 @@ function App() {
             profile={profile}
             onLogout={async () => {
               await api("logout", {});
+              activeProfile = "";
               setProfile(null);
               location.hash = "";
             }}
@@ -501,6 +510,7 @@ function Access({
   onLogin: () => void | Promise<void>;
   register: boolean;
 }) {
+  const shopCode = new URLSearchParams(location.search).get("taller");
   const [busy, setBusy] = useState(false),
     [googleBusy, setGoogleBusy] = useState(false),
     [error, setError] = useState(""),
@@ -562,14 +572,16 @@ function Access({
     try {
       let r;
       if (register) {
-        r = await api("register", registrationInput(data));
+        r = await api("register", { ...registrationInput(data), code: shopCode ?? undefined });
       } else {
         r = await api("login", validateLogin({ ...data, role }));
       }
       if (!register || r.active) await onLogin();
       else {
         setMessage(
-          "Cuenta creada. Revisa tu correo si hay confirmación pendiente y luego inicia sesión.",
+          shopCode !== null
+            ? "Revisa tu correo, confirma tu cuenta y elige el perfil que te corresponde para entrar."
+            : "Cuenta creada. Revisa tu correo si hay confirmación pendiente y luego inicia sesión.",
         );
         form.reset();
         location.replace("#acceso/cliente");
@@ -609,15 +621,16 @@ function Access({
         <a href={new URLSearchParams(location.search).has("servicio") ? "#accesos" : "/#accesos"} className="back-link">
           ← Cambiar de perfil
         </a>
-        <p className="eyebrow access-role">Acceso para {names[role].toLowerCase()}</p>
+        <p className="eyebrow access-role">{shopCode !== null && register ? "Registro por invitación" : "Acceso para " + names[role].toLowerCase()}</p>
         <h2>{register ? "Crea tu cuenta." : "Qué bueno verte."}</h2>
         <p>
           {register
-            ? "Tus vehículos y solicitudes, en un solo lugar."
+            ? (shopCode !== null ? "Confirma el nombre del taller antes de registrarte." : "Tus vehículos y solicitudes, en un solo lugar.")
             : role === "cliente"
               ? "Entra para ver tus vehículos y servicios."
               : "Usa la cuenta autorizada por la administración."}
         </p>
+        {shopCode !== null && register && <RegistrationNotice api={api} code={shopCode}/>}
         <form onSubmit={submit}>
           {register && (
             <>
@@ -682,11 +695,11 @@ function Access({
             {busy
               ? "Procesando…"
               : register
-                ? "Crear cuenta de cliente"
+                ? (shopCode !== null ? "Registrarme en este taller" : "Crear cuenta de cliente")
                 : "Entrar a mi espacio"}
           </button>
         </form>
-        <button
+        {shopCode === null && <><button
           className="google-access"
           disabled={googleBusy || googleStatus === "disabled"}
           aria-describedby="google-status"
@@ -705,7 +718,7 @@ function Access({
               unavailable:
                 "Puedes intentar continuar con Google o entrar con correo y contraseña.",
             }[googleStatus]}
-        </p>
+        </p></>}
         {role === "cliente" && (
           <button
             className="text-button"
@@ -2555,6 +2568,7 @@ function Portal({
       <section className="portal-content">
         <div className="portal-heading" data-summary={tab === "resumen"}>
           <div>
+            {profile.workshop && <div className="mt-name">{profile.workshop.name}</div>}
             {tab !== "resumen" && (
               <p className="eyebrow portal-crumbs">
                 <a href="#mi-taller/resumen">Mi taller</a> /{" "}
@@ -2592,6 +2606,8 @@ function Portal({
             {notice}
           </p>
         )}
+        {tab === "resumen" && profile.role === "administrador" && profile.workshop?.owner &&
+          <WorkshopManager api={api}/>}
         {tab === "perfil" && (
           <ProfileSettings
             profile={profile}
@@ -3178,6 +3194,11 @@ function Portal({
             {tab === "personas" && profile.role === "administrador" && (
               <section className="portal-block">
                 <h2>Clientes y equipo</h2>
+                {profile.workshop?.code && <div className="mt-team">
+                  <strong>Registro en {profile.workshop.name}</strong>
+                  <p>Comparte este enlace con clientes nuevos. Para un trabajador, agrega primero su correo abajo y pídele que lo verifique al registrarse mediante el enlace. Cada cuenta pertenece a un taller.</p>
+                  <RegistrationLink code={profile.workshop.code}/>
+                </div>}
                 <form
                   className="record-form"
                   onSubmit={(e) => save(e, "staff")}

@@ -451,21 +451,37 @@ function Home({ signedIn }: { signedIn: boolean }) {
           />
         </picture>
         <div className="hero-shade" />
-        <div className="te-intro">
-          <p className="te-overline">Taller mecánico · Servicio en línea</p>
-          <h1 id="hero-title">Tu auto, <span>paso a paso.</span></h1>
-          <p className="te-lead">Registra tu auto con una foto, solicita una revisión y sigue cada reparación desde tu celular.</p>
-          <div className="te-links">
-            <a className="primary" href={signedIn ? "#mi-taller/solicitudes" : "#acceso/cliente"}>
-              Solicitar servicio <ArrowUpRight size={19}/>
-            </a>
-            <a className="outline" href="#explorar">Explorar en 3D <ArrowRight size={18}/></a>
-          </div>
+        <div className="hero-copy">
+          <p className="eyebrow">PRECISIÓN. CARÁCTER. CONFIANZA.</p>
+          <h1 id="hero-title">
+            TALLER <span>EXPRESS</span>
+          </h1>
         </div>
-        <div className="te-strip">
-          <a href={signedIn ? "#mi-taller/vehiculos" : "#acceso/cliente"}><span>01</span>Registro por foto <ArrowUpRight/></a>
-          <a href={signedIn ? "#mi-taller/solicitudes" : "#acceso/cliente"}><span>02</span>Diagnóstico asistido <ArrowUpRight/></a>
-          <a href={signedIn ? "#mi-taller/mensajes" : "#acceso/cliente"}><span>03</span>Chat con el taller <ArrowUpRight/></a>
+        <div className="hero-bottom">
+          <div>
+            <span className="tiny-label">TALLER AUTOMOTRIZ · SEGUIMIENTO EN LÍNEA</span>
+            <p>
+              Diagnóstico, reparación y cada avance
+              <br />
+              de tu auto, en tiempo real.
+            </p>
+            <ul className="hero-proof" aria-label="Lo que incluye cada servicio">
+              <li><CheckCircle2 size={15} aria-hidden="true" /> Cotización antes de reparar</li>
+              <li><CheckCircle2 size={15} aria-hidden="true" /> Avances con fotos</li>
+              <li><CheckCircle2 size={15} aria-hidden="true" /> Chat con tu mecánico</li>
+            </ul>
+          </div>
+          <div className="hero-actions">
+            <a className="outline glass-control" href="#explorar">
+              Explorar en 3D <ArrowRight size={18} />
+            </a>
+            <a
+              className="primary glass-control glass-control-accent"
+              href={signedIn ? "#mi-taller/solicitudes" : "#acceso/cliente"}
+            >
+              Solicitar un servicio <ArrowUpRight />
+            </a>
+          </div>
         </div>
       </section>
       <ExpressExplorer signedIn={signedIn} />

@@ -1,5 +1,4 @@
-/* Mismos colores, jerarquía y controles en portada, portal y operación. */
-body,
+/* Colores y controles del portal y del centro de operación. */
 body:not(.is-home) {
   --te: #ff742f;
   --te-edge: #ffffff20;
@@ -16,66 +15,28 @@ body:not(.is-home) {
   --p-line-2: #ffffff26;
   font-variant-numeric: tabular-nums;
 }
-body .site-header {
+body:where(:not(.is-home)) .site-header {
   background: #0b0e12ef;
   box-shadow: none;
   border-color: var(--te-edge);
 }
-body .site-header .brand-symbol {
+body:where(:not(.is-home)) .site-header .brand-symbol {
   color: #fafafa;
   filter: none;
 }
-body .site-header .brand-symbol span {
+body:where(:not(.is-home)) .site-header .brand-symbol span {
   color: var(--te);
 }
-body .site-header nav .nav-cta {
+body:where(:not(.is-home)) .site-header nav .nav-cta {
   color: white;
   border: 1px solid #ffffff45;
   background: #ffffff0b;
   border-radius: 9px;
   box-shadow: none;
 }
-body .site-header nav .nav-cta:hover {
+body:where(:not(.is-home)) .site-header nav .nav-cta:hover {
   border-color: var(--te);
 }
-body.is-home .hero {
-  background: #0a0e12;
-  min-height: 700px;
-  height: min(100svh, 1000px);
-  display: flex;
-  align-items: center;
-  padding: 105px 6vw 140px;
-}
-body.is-home .hero::before {
-  display: none;
-}
-body.is-home .hero-image {
-  width: 86%;
-  max-width: none;
-  height: 100%;
-  left: auto;
-  right: -12%;
-  top: 0;
-  object-position: 50% 55%;
-  filter: saturate(0.81) contrast(1.06);
-}
-body.is-home .hero-shade {
-  background:
-    linear-gradient(
-      90deg,
-      #0a0e12 0%,
-      #0a0e12 26%,
-      #0a0e12ed 32%,
-      #0a0e121a 65%
-    ),
-    linear-gradient(0deg, #0a0e12 0%, #0a0e1238 27%, transparent 57%, #0a0e1277);
-}
-.te-intro {
-  position: relative;
-  z-index: 3;
-  max-width: 52%;
-}
-.te-overline,
 .app-shell .section-kicker {
   font-size: 12px;
   font-weight: 600;
@@ -83,65 +44,6 @@ body.is-home .hero-shade {
   text-transform: uppercase;
   color: #ff9b61;
 }
-.te-overline {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-.te-overline::before {
-  content: "";
-  width: 33px;
-  height: 3px;
-  background: var(--te);
-}
-body.is-home .te-intro h1,
-body.is-home .te-intro h1 span {
-  font-family: "Barlow Condensed", sans-serif;
-  line-height: 0.94;
-  font-weight: 700;
-  font-size: clamp(80px, 8.3vw, 145px);
-  background: none;
-  filter: none;
-  color: white;
-  -webkit-text-fill-color: currentColor;
-  letter-spacing: -0.025em;
-  text-transform: uppercase;
-  margin: 22px 0;
-  white-space: normal;
-}
-body.is-home .te-intro h1 span {
-  display: block;
-  margin: 0;
-  color: var(--te);
-}
-.te-lead {
-  font-size: clamp(18px, 1.5vw, 23px);
-  line-height: 1.5;
-  color: #d8dde3;
-  max-width: 24em;
-  text-wrap: pretty;
-}
-.te-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 32px;
-}
-.te-links a {
-  min-height: 54px;
-  gap: 16px;
-  border-radius: 10px;
-  padding: 0 24px;
-}
-body.is-home .te-links .outline {
-  background: #0f151ddd;
-  border: 1px solid #ffffff47;
-  color: white;
-}
-body.is-home .te-links .outline:hover {
-  border-color: #fff;
-}
-body.is-home .primary,
 body:not(.is-home)
   :is(.primary, .glass-control-accent, .garage-primary):not(:disabled) {
   background: var(--te);
@@ -152,66 +54,10 @@ body:not(.is-home)
   font-weight: 700;
   border-radius: 10px;
 }
-body.is-home .primary:hover,
 body:not(.is-home)
   :is(.primary, .glass-control-accent, .garage-primary):not(:disabled):hover {
   background: #ff9355;
   color: #110e0d;
-}
-.te-strip {
-  position: absolute;
-  bottom: 4vh;
-  left: 6vw;
-  right: 6vw;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  z-index: 3;
-  border-block: 1px solid #ffffff30;
-  background: #0c1016ac;
-}
-.te-strip a {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 25px 2vw;
-  font-weight: 600;
-  font-size: 18px;
-  color: #f8fbff;
-}
-.te-strip a + a {
-  border-left: 1px solid var(--te-edge);
-}
-.te-strip span {
-  color: var(--te);
-  font-size: 14px;
-  letter-spacing: 1px;
-}
-.te-strip svg {
-  margin-left: auto;
-  width: 18px;
-  color: #b2bcc7;
-}
-.te-strip a:hover {
-  background: #ffffff0b;
-  color: #ffa86b;
-}
-body.is-home .section {
-  background: #0c1015;
-  border-bottom: 1px solid var(--te-edge);
-}
-body.is-home .section:nth-child(odd) {
-  background: #10151b;
-}
-body.is-home .section .eyebrow {
-  color: #ff9155;
-  letter-spacing: 0.16em;
-}
-body.is-home .section h2 em {
-  color: #b4bdc7;
-}
-body.is-home :is(.bento article, .express-panel, .express-stage, .final-card) {
-  border: 1px solid var(--te-edge);
-  border-radius: 16px;
 }
 body:not(.is-home)
   :is(
@@ -402,6 +248,7 @@ dialog .te-tool .text-button {
   line-height: 1.3;
 }
 body .te-range {
+  --te: #ff742f;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -451,93 +298,7 @@ body .scan-viewport .real-maintenance {
 body .real-car .real-stage {
   min-height: 460px;
 }
-@media (max-width: 900px) {
-  .te-intro {
-    max-width: 68%;
-  }
-  .te-strip a {
-    font-size: 15px;
-    gap: 9px;
-  }
-  .te-lead {
-    max-width: 19em;
-  }
-}
 @media (max-width: 700px) {
-  body.is-home .hero {
-    display: block;
-    padding: 108px 6vw 0;
-    min-height: 730px;
-    height: 100svh;
-    max-height: 920px;
-  }
-  body.is-home .hero-image {
-    width: 100%;
-    height: 62%;
-    left: 0;
-    top: 23%;
-    object-position: 50% 56%;
-  }
-  body.is-home .hero-shade {
-    background: linear-gradient(
-      180deg,
-      #0a0e12 23%,
-      #0a0e12a1 36%,
-      transparent 49%,
-      #0a0e1233 61%,
-      #0a0e12 81%
-    );
-  }
-  .te-intro {
-    max-width: none;
-    position: static;
-    text-align: center;
-  }
-  .te-intro > * {
-    position: relative;
-    z-index: 3;
-  }
-  .te-overline {
-    font-size: 10px;
-    letter-spacing: 0.13em;
-    justify-content: center;
-  }
-  .te-overline:before {
-    width: 20px;
-  }
-  body.is-home .te-intro h1,
-  body.is-home .te-intro h1 span {
-    font-size: min(15.6vw, 85px);
-    margin: 12px 0 0;
-  }
-  body.is-home .te-intro h1 span {
-    margin: 0;
-  }
-  .te-lead {
-    position: absolute;
-    bottom: 151px;
-    left: 6vw;
-    right: 6vw;
-    font-size: 17px;
-    max-width: none;
-    line-height: 1.35;
-    text-wrap: balance;
-  }
-  .te-links {
-    position: absolute;
-    left: 6vw;
-    right: 6vw;
-    bottom: 28px;
-    display: grid;
-    gap: 9px;
-  }
-  .te-links a {
-    min-height: 48px;
-    padding: 0 12px;
-  }
-  .te-strip {
-    display: none;
-  }
   body:not(.is-home) :is(.portal-heading, .page-heading) {
     padding: 15px;
   }
@@ -552,13 +313,6 @@ body .real-car .real-stage {
     grid-template-columns: 1fr;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .te-links a,
-  .te-strip a {
-    transition: none;
-  }
-}
-
 body .real-stage label.te-range {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
